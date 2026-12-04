@@ -1,0 +1,40 @@
+{{- if and .Values.mongodb.enabled .Values.mongodb.replicaSet.enabled }}
+{{- if gt (int .Values.mongodb.replicaCount) 1 }}
+{{- fail "mongodb.replicaSet runs a single-node replica set with a per-start keyfile; replicaCount must be 1" }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "bjj-mongodb.fullname" . }}-scripts
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "bjj-mongodb.labels" . | nindent 4 }}
+data:
+  # Starts mongod as a member of the replica set. One member only talks to itself, so a fresh random keyfile on every
+  # start is enough. The image's entrypoint drops --replSet for its first-run user setup.
+  replica-set-entrypoint.sh: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    keyfile=/var/run/mongodb-keyfile/keyfile
+    rm -f "$keyfile"
+    head -c 756 /dev/urandom | base64 -w 0 > "$keyfile"
+    chmod 400 "$keyfile"
+    exec docker-entrypoint.sh mongod --replSet "$MONGO_REPLICA_SET" --bind_ip_all --keyFile "$keyfile"
+  # Ready once this node is the writable primary. Initiates the set on the first check, so no separate init step is
+  # needed. Existing data is kept: initiating a set on a former standalone server does not touch its databases.
+  replica-set-ready.sh: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mongosh --quiet \
+      --username "$MONGO_INITDB_ROOT_USERNAME" \
+      --password "$MONGO_INITDB_ROOT_PASSWORD" \
+      --authenticationDatabase admin \
+      --eval '
+        try {
+          rs.status();
+        } catch (notInitiated) {
+          rs.initiate({ _id: process.env.MONGO_REPLICA_SET, members: [{ _id: 0, host: "localhost:27017" }] });
+        }
+        if (!db.hello().isWritablePrimary) { quit(1); }
+      '
+{{- end }}

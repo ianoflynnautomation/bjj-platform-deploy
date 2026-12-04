@@ -4,8 +4,8 @@
 
 **Helm charts for the BJJ Éire platform** — a React 19 SPA, a Java 25 / Spring Boot API, and MongoDB, delivered to AKS by Flux.
 
-[![CI](https://github.com/ianoflynnautomation/bjjeire-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/ianoflynnautomation/bjjeire-deploy/actions/workflows/ci.yml)
-[![Release](https://github.com/ianoflynnautomation/bjjeire-deploy/actions/workflows/release.yml/badge.svg)](https://github.com/ianoflynnautomation/bjjeire-deploy/actions/workflows/release.yml)
+[![CI](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/ci.yml)
+[![Release](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/release.yml/badge.svg)](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Helm](https://img.shields.io/badge/Helm-v3.16.4-0f1689?logo=helm)](https://helm.sh)
 [![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk)](https://openjdk.org)
@@ -20,7 +20,7 @@
 
 This repository **produces chart artifacts; it does not deploy them.** Charts
 are published to GHCR as OCI artifacts, and [Flux](https://fluxcd.io) pulls
-them from [`bjjeire-gitops`](https://github.com/ianoflynnautomation/bjjeire-gitops),
+them from [`bjjeire-gitops`](https://github.com/ianoflynnautomation/bjj-platform-gitops),
 which owns the values each cluster actually runs.
 
 ![Chart and delivery architecture](docs/diagrams/architecture.drawio.svg)
@@ -131,9 +131,9 @@ breaks.
 | Repository | Owns |
 |---|---|
 | **bjjeire-deploy** (this repo) | Helm charts and their OCI artifacts |
-| [bjjeire](https://github.com/ianoflynnautomation/bjjeire) | Application code and the container images these charts reference |
-| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjjeire-gitops) | Flux resources; owns the live values and the chart version pin |
-| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjjeire-terraform-azurerm-aks) | Cluster, identities, Key Vault |
+| [bjjeire](https://github.com/ianoflynnautomation/bjj-platform) | Application code and the container images these charts reference |
+| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Flux resources; owns the live values and the chart version pin |
+| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Cluster, identities, Key Vault |
 
 ## Contributing
 

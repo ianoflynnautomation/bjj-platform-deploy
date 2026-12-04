@@ -13,6 +13,7 @@ artifacts; it does not deploy anything.** Flux does, from `bjjeire-gitops`.
 | Chart versions or release tags | [ADR-0004](docs/adr/0004-one-release-line-per-chart.md) — never tag out of band |
 | Any `values-*.yaml` | [ADR-0005](docs/adr/0005-environment-values-are-not-the-deployment-source.md) — dev/staging/prod are read by no cluster |
 | Anything in the MongoDB StatefulSet | [ADR-0006](docs/adr/0006-mongodb-volumeclaimtemplate-labels.md) — VCTs are immutable |
+| MongoDB replica set, keyfile, probes, or any MongoDB URI | [ADR-0008](docs/adr/0008-mongodb-single-node-replica-set.md) — every client needs `directConnection=true` |
 | `values.schema.json` | [ADR-0007](docs/adr/0007-values-schema-is-required.md) |
 
 Architecture: [docs/architecture.md](docs/architecture.md).
@@ -108,7 +109,7 @@ Neither is used by anything.
 `bjjeire` (application code and container images) · `bjjeire-gitops` (Flux;
 owns the live values and the chart version pin) ·
 `bjjeire-terraform-azurerm-aks` (cluster, identities, Key Vault) ·
-`bjjeire-ci-templates` (the reusable workflows this CI calls).
+`bjj-platform-ci-templates` (the reusable workflows this CI calls).
 
 A template change reaching production takes three steps: release the chart
 here, bump the `OCIRepository` tag in `bjjeire-gitops`, let Flux reconcile. See

@@ -11,7 +11,8 @@
     "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
       "version": "latest",
       "helm": "latest",
-      "kubectl": "latest"
+      "kubectl": "latest",
+      "minikube": "latest"
     },
     "ghcr.io/devcontainers/features/azure-cli:1": {
       "version": "latest",
@@ -34,11 +35,16 @@
     }
   },
   "forwardPorts": [
+    8080,
     30080,
     30443,
     8001
   ],
   "portsAttributes": {
+    "8080": {
+      "label": "frontend (kubectl port-forward)",
+      "onAutoForward": "silent"
+    },
     "30080": {
       "label": "ingress-http (NodePort)"
     },

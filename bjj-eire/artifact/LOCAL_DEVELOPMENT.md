@@ -27,14 +27,14 @@ cloned under the same parent directory:
 
 ```text
 workspace/
-├── BjjEire/
+├── bjjeire-java/
 └── bjjeire-deploy/
 ```
 
 From that parent directory, set reusable repository paths:
 
 ```bash
-export APP_REPO="$PWD/BjjEire"
+export APP_REPO="$PWD/bjjeire-java"
 export DEPLOY_REPO="$PWD/bjjeire-deploy"
 ```
 
@@ -69,10 +69,25 @@ kubectl rollout status deployment/ingress-nginx-controller \
 Build each image from its application source repository:
 
 ```bash
+APP_REPO="/Users/ianoflynn/Sources/bjjeire-java"
+DEPLOY_REPO="/Users/ianoflynn/Sources/bjjeire-deploy"
+```
+
+> **Build contexts differ per image — copy them exactly.** The API `Dockerfile`
+> copies `pom.xml`, `config`, and `src` as bare paths, so its context is the
+> Maven module directory `src/bjjeire-api`. The frontend and seeder Dockerfiles
+> copy repo-root-relative paths (`src/bjjeire-app/`, `seeder/data`), so their
+> context is `$APP_REPO`. These match the contexts used by
+> `.github/workflows/build-push-ghcr.yml` and `release.yml`. Passing `$APP_REPO`
+> to the API build fails with
+> `failed to compute cache key: "/config": not found` — the root `pom.xml` is
+> only the aggregator and there is no `config/` beside it.
+
+```bash
 docker build \
-  --file "$APP_REPO/src/BjjEire.Api/Dockerfile" \
+  --file "$APP_REPO/src/bjjeire-api/Dockerfile" \
   --tag bjj-api:local \
-  "$APP_REPO"
+  "$APP_REPO/src/bjjeire-api"
 
 docker build \
   --file "$APP_REPO/src/bjjeire-app/Dockerfile" \
@@ -83,16 +98,22 @@ docker build \
   "$APP_REPO"
 
 docker build \
-  --file "$APP_REPO/src/BjjEire.Seeder/Dockerfile" \
+  --file "$APP_REPO/src/bjjeire-api/seeder.Dockerfile" \
   --tag bjj-seeder:local \
   "$APP_REPO"
 ```
 
+The API context has no `.dockerignore` of its own (the root one does not apply),
+so a local `src/bjjeire-api/target/` directory is uploaded with every build. Run
+`mvn clean` in that module, or add a `.dockerignore` there containing `target/`,
+to keep the context small.
+
 The frontend currently continues in anonymous mode when MSAL initialization
 fails. For local `npm` development, use blank `VITE_APP_MSAL_CLIENT_ID`,
-`VITE_APP_MSAL_TENANT_ID`, and `VITE_APP_MSAL_API_SCOPE` values. The supported
-tenant variable is `VITE_APP_MSAL_TENANT_ID`; `VITE_APP_MSAL_AUTHORITY` is
-obsolete in the current frontend source.
+`VITE_APP_MSAL_AUTHORITY`, and `VITE_APP_MSAL_API_SCOPE` values. The supported
+tenant variable is `VITE_APP_MSAL_AUTHORITY` (a full authority URL such as
+`https://login.microsoftonline.com/<tenant-id>`); `VITE_APP_MSAL_TENANT_ID` is
+obsolete in the current frontend source — see `src/config/env.ts`.
 
 `VITE_APP_APP_URL` must contain a valid URL at image build time. An empty value
 prevents the React application from mounting and leaves only the page
@@ -153,6 +174,10 @@ Run these commands from this directory:
 ```bash
 cd "$DEPLOY_REPO/bjj-eire/artifact"
 
+# Subcharts are pulled from GHCR OCI (private), so log in first.
+# Use a GitHub PAT with read:packages as the password.
+echo "$GHCR_PAT" | helm registry login ghcr.io --username "$GITHUB_USER" --password-stdin
+
 helm dependency build .
 helm lint . -f values.yaml -f values-local.yaml
 
@@ -209,6 +234,53 @@ Keep that terminal running and open:
 This is the recommended access method for this chart on macOS with the Docker
 driver.
 
+### Run the acceptance suite against this deployment
+
+With the port-forward above active, run the Playwright suite from the
+`bjjeire-tests` repository:
+
+```bash
+APP_ENV=local \
+BASE_URL=http://127.0.0.1:8080 \
+API_URL=http://127.0.0.1:8080 \
+npm run test:smoke
+```
+
+Local runs stop on the first failure by design; see that repository's
+`CLAUDE.md` for the full command matrix.
+
+#### The API rate limit must be off (or raised) for the full suite
+
+`values-local.yaml` sets `RATE_LIMIT_ENABLED: "false"`, so a cluster deployed by
+following this guide is already correct. Verify it before blaming the tests:
+
+```bash
+kubectl get configmap bjj-api --namespace bjjeire-app \
+  -o jsonpath='{.data.RATE_LIMIT_ENABLED}/{.data.RATE_LIMIT_PERMIT_LIMIT}{"\n"}'
+```
+
+A Minikube deployed with `values-dev.yaml` or `values-ephemeral.yaml` instead
+runs a limit of 30 requests per 10 seconds. That cannot sustain the acceptance
+suite: `kubectl port-forward` makes every Playwright worker share a single
+per-IP bucket, so the full run 429s within seconds even at `--workers=2`. The
+failures are badly misleading — the API specs fail with a bare 429, but the UI
+specs fail somewhere else entirely, because the frontend's feature flags are
+fail-closed and a 429 on `/api/v1/featureflag` silently redirects every feature
+route to `/about`.
+
+To fix a cluster that is already running with rate limiting on, either redeploy
+with `values-local.yaml`, or patch the live release (this is reverted by the
+next `helm upgrade`):
+
+```bash
+kubectl patch configmap bjj-api --namespace bjjeire-app --type merge \
+  --patch '{"data":{"RATE_LIMIT_PERMIT_LIMIT":"500"}}'
+kubectl rollout restart deployment/bjj-api --namespace bjjeire-app
+```
+
+500 matches the value the GitOps ephemeral preview environment uses for exactly
+this reason. With it applied, the full acceptance config passes 147/147.
+
 ### Direct ingress access
 
 On Linux, or with a Minikube driver that exposes its network to the host, get
@@ -227,7 +299,7 @@ Add the returned IP to `/etc/hosts`:
 Then open:
 
 - Frontend: `https://app.bjj.local`
-- API health: `https://api.bjj.local/health`
+- API health: `https://api.bjj.local/actuator/health`
 
 `minikube tunnel` is mainly required for `LoadBalancer` services. It does not
 always make an ingress address on the Docker network reachable from macOS.
@@ -252,18 +324,35 @@ stale image from the node's containerd store, then load the new one from a tar:
 docker build \
   --provenance=false \
   --output type=docker \
-  --file "$APP_REPO/src/BjjEire.Api/Dockerfile" \
+  --file "$APP_REPO/src/bjjeire-api/Dockerfile" \
   --tag bjj-api:local \
+  "$APP_REPO/src/bjjeire-api"
+
+docker build \
+  --provenance=false \
+  --output type=docker \
+  --file "$APP_REPO/src/bjjeire-app/Dockerfile" \
+  --tag bjj-frontend:local \
+  --build-arg VITE_APP_APP_URL=http://localhost:8080 \
+  --build-arg VITE_APP_MSAL_CLIENT_ID= \
+  --build-arg VITE_APP_MSAL_API_SCOPE= \
   "$APP_REPO"
 
 # minikube image rm does not always evict from containerd — remove it directly:
 minikube ssh -- "sudo crictl rmi docker.io/library/bjj-api:local" 2>/dev/null || true
+minikube ssh -- "sudo crictl rmi docker.io/library/bjj-frontend:local" 2>/dev/null || true
 
 docker save -o /tmp/bjj-api-local.tar bjj-api:local
+docker save -o /tmp/bjj-frontend-local.tar bjj-frontend:local
+
 minikube image load /tmp/bjj-api-local.tar
+minikube image load /tmp/bjj-frontend-local.tar
 
 kubectl rollout restart deployment/bjj-api --namespace bjjeire-app
 kubectl rollout status deployment/bjj-api --namespace bjjeire-app
+
+kubectl rollout restart deployment/bjj-frontend --namespace bjjeire-app
+kubectl rollout status deployment/bjj-frontend --namespace bjjeire-app
 ```
 
 Verify the running pod picked up new code by behaviour, not by image id — with
@@ -285,8 +374,11 @@ there is no separate load step and no manifest-list pitfall. It does not use the
 local Docker layer cache, so each build is a full rebuild:
 
 ```bash
-minikube image build -t bjj-api:local -f "$APP_REPO/src/BjjEire.Api/Dockerfile" "$APP_REPO"
+minikube image build -t bjj-api:local -f "$APP_REPO/src/bjjeire-api/Dockerfile" "$APP_REPO/src/bjjeire-api"
 kubectl rollout restart deployment/bjj-api --namespace bjjeire-app
+
+minikube image build -t bjj-frontend:local -f "$APP_REPO/src/bjjeire-app/Dockerfile" "$APP_REPO"
+kubectl rollout restart deployment/bjj-frontend --namespace bjjeire-app
 ```
 
 After changing chart templates or values, rerun:
@@ -314,7 +406,7 @@ the same manifest-list pitfall described there.
 docker build \
   --provenance=false \
   --output type=docker \
-  --file "$APP_REPO/src/BjjEire.Seeder/Dockerfile" \
+  --file "$APP_REPO/src/bjjeire-api/seeder.Dockerfile" \
   --tag bjj-seeder:local \
   "$APP_REPO"
 
@@ -445,6 +537,39 @@ kubectl get servicemonitor,prometheusrule --all-namespaces
 kubectl logs --namespace observability daemonset/otel-collector --tail=100
 kubectl top pods --namespace observability
 ```
+
+### Trace acceptance-test runs (full profile)
+
+The `bjjeire-tests` suite ships an opt-in OpenTelemetry reporter that exports
+one trace per run — a span per test with status, retries, and project — to the
+same collector the API uses, so test traces and API traces land side by side
+in Tempo. It activates only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; unset,
+the reporter is never loaded.
+
+From the `bjjeire-tests` repository, with the `full` profile installed:
+
+```bash
+npm run otel:forward     # port-forwards otel-collector 4318 — keep running
+
+APP_ENV=local \
+BASE_URL=http://127.0.0.1:8080 \
+API_URL=http://127.0.0.1:8080 \
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 \
+npm run test:smoke
+```
+
+Open Grafana (`npm run otel:grafana`, or the port-forward shown above) and go
+to Explore → Tempo. Search for `service.name = bjjeire-acceptance-tests`; a
+failing test's time window can be correlated directly with API spans. Shards
+of a single CI run share a `test.run.id` resource attribute.
+
+The full profile also installs the **BJJ Eire Acceptance Tests** dashboard
+(Dashboards → search "Acceptance"): pass/fail/flaky counts over time, failures
+and p95 duration per project, suite run duration, and a table of recent failed
+test spans linking to their traces. It is driven by TraceQL metrics, enabled
+via Tempo's `local-blocks` metrics-generator processor in `values/tempo.yaml`
+(`filter_server_spans: false` is required — test spans are INTERNAL kind).
+Trend history is bounded by Tempo's local retention (24h).
 
 Switching back to light mode removes Loki, Tempo, and the collector and clears
 the API OTLP endpoint:

@@ -86,7 +86,7 @@ spec:
                   name: {{ .Values.seeder.mongodb.secretName }}
                   key: {{ .Values.seeder.mongodb.secretKey }}
             - name: MONGODB_URI
-              value: "mongodb://{{ .Values.seeder.mongodb.user }}:$(MONGO_PASSWORD)@{{ .Values.seeder.mongodb.host }}:{{ .Values.seeder.mongodb.port }}/{{ .Values.seeder.mongodb.database }}?authSource=admin&authMechanism=SCRAM-SHA-256"
+              value: "mongodb://{{ .Values.seeder.mongodb.user }}:$(MONGO_PASSWORD)@{{ .Values.seeder.mongodb.host }}:{{ .Values.seeder.mongodb.port }}/{{ .Values.seeder.mongodb.database }}?authSource=admin&authMechanism=SCRAM-SHA-256&directConnection=true"
             - name: MONGODB_DATABASE
               value: {{ .Values.seeder.mongodb.database | quote }}
           volumeMounts:

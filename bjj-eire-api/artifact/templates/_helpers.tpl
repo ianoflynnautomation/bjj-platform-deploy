@@ -64,5 +64,5 @@ Create the name of the service account to use
 MongoDB URI without password — password injected via $(MONGO_PASSWORD) env expansion.
 */}}
 {{- define "bjj-api.mongodb.uriTemplate" -}}
-mongodb://{{ .Values.mongodb.config.user }}:$(MONGO_PASSWORD)@{{ .Values.mongodb.config.host }}:{{ .Values.mongodb.config.port }}/{{ .Values.mongodb.config.database }}?authSource=admin&authMechanism=SCRAM-SHA-256
+mongodb://{{ .Values.mongodb.config.user }}:$(MONGO_PASSWORD)@{{ .Values.mongodb.config.host }}:{{ .Values.mongodb.config.port }}/{{ .Values.mongodb.config.database }}?authSource=admin&authMechanism=SCRAM-SHA-256&directConnection=true
 {{- end }}

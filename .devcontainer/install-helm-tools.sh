@@ -30,6 +30,18 @@ echo "==> Installing Helm chart-dev toolchain (${OS}/${ARCH})"
 
 dl() { curl -fsSL --retry 3 "$1" -o "$2"; }
 
+# ct lint calls these. apt provides yamllint; yamale has no distro package here.
+# Do not hide a failure: a missing linter makes `ct lint` fail later with no cause.
+if ! command -v yamllint >/dev/null 2>&1 || ! command -v yamale >/dev/null 2>&1; then
+  sudo apt-get update -qq
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+    yamllint pipx ca-certificates >/dev/null
+fi
+if ! command -v yamale >/dev/null 2>&1; then
+  echo "--> yamale"
+  sudo PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install --quiet yamale
+fi
+
 # --- kubeconform ------------------------------------------------------------
 if ! command -v kubeconform >/dev/null; then
   echo "--> kubeconform ${KUBECONFORM_VERSION}"
@@ -57,9 +69,6 @@ if ! command -v ct >/dev/null; then
   sudo install -m 0755 "${TMP_DIR}/ct/ct" "${BIN_DIR}/ct"
   sudo mkdir -p /etc/ct
   sudo cp -r "${TMP_DIR}/ct/etc/." /etc/ct/ 2>/dev/null || true
-  # ct's `lint` uses yamllint + yamale
-  pipx install yamllint 2>/dev/null || pip3 install --user --quiet yamllint || true
-  pipx install yamale 2>/dev/null || pip3 install --user --quiet yamale || true
 fi
 
 # --- kustomize --------------------------------------------------------------

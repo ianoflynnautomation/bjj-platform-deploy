@@ -27,7 +27,7 @@ jobs:
       version: ${{ steps.chart.outputs.version }}
     steps:
       - id: chart
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/parse-release-tag@v1
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/parse-release-tag@v1
         with:
           tag: ${{ inputs.tag }}
           mapping: |
@@ -42,7 +42,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/helm-publish-oci.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/helm-publish-oci.yml@v1
     with:
       chart-dir: ${{ needs.resolve.outputs.path }}
       checkout-ref: ${{ inputs.tag }}

@@ -1,7 +1,7 @@
 # CI/CD
 
 Four workflows. All of the heavy lifting lives in reusable workflows from
-[`bjjeire-ci-templates`](https://github.com/ianoflynnautomation/bjjeire-ci-templates),
+[`bjj-platform-ci-templates`](https://github.com/ianoflynnautomation/bjj-platform-ci-templates),
 referenced at `@v1`.
 
 | Workflow | Trigger | Purpose |

@@ -6,6 +6,14 @@ mongodb:
   
   replicaCount: 1
 
+  # Run as a single-node replica set. The API writes in MongoDB transactions (bjjeire ADR-0017, Spring Modulith's event
+  # publication registry), and a standalone server refuses them. The pod generates a fresh keyfile on each start, which
+  # is enough for one member; the readiness check initiates the set and reports ready once this node is the writable
+  # primary. The member is named localhost:27017, so every client must connect with directConnection=true.
+  replicaSet:
+    enabled: true
+    name: rs0
+
   image:
     repository: mongo
     pullPolicy: IfNotPresent
@@ -60,7 +68,7 @@ mongodb:
 
   config:
     user: admin
-    database: Mongodb
+    database: bjjeire_dev
 
   resources:
     limits:

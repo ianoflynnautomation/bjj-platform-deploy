@@ -16,6 +16,7 @@ sequentially, never renumbered.
 | [0005](0005-environment-values-are-not-the-deployment-source.md) | Deployed values live in `bjjeire-gitops`, not in this repository | Accepted |
 | [0006](0006-mongodb-volumeclaimtemplate-labels.md) | MongoDB's `volumeClaimTemplates` carry selector labels only, never chart-version labels | Accepted |
 | [0007](0007-values-schema-is-required.md) | `values.schema.json` requires every top-level section | Accepted |
+| [0008](0008-mongodb-single-node-replica-set.md) | MongoDB runs as a single-node replica set; clients connect directly | Accepted |
 
 ## Adding one
 

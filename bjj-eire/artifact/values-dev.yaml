@@ -6,7 +6,7 @@ bjj-mongodb:
 bjj-api:
   api:
     image:
-      repository: ghcr.io/ianoflynnautomation/bjjeire-api
+      repository: ghcr.io/ianoflynnautomation/bjj-platform-api
       pullPolicy: IfNotPresent
       tag: ""
     env:
@@ -17,10 +17,6 @@ bjj-api:
       RATE_LIMIT_WINDOW_SECONDS: "10"
       RATE_LIMIT_REJECTION_STATUS_CODE: "429"
       READ_ONLY_MODE_ENABLED: "true"
-      FEATURE_BJJ_EVENTS: "true"
-      FEATURE_GYMS: "true"
-      FEATURE_STORES: "true"
-      FEATURE_COMPETITIONS: "true"
       DONATION_BITCOIN_ADDRESS: ""
   ingress:
     annotations:
@@ -39,7 +35,7 @@ bjj-api:
 bjj-frontend:
   frontend:
     image:
-      repository: ghcr.io/ianoflynnautomation/bjjeire-frontend
+      repository: ghcr.io/ianoflynnautomation/bjj-platform-frontend
       pullPolicy: IfNotPresent
       tag: ""
     env:
@@ -67,6 +63,6 @@ seeder:
   environment: Development
   dataset: "test"
   image:
-    repository: ghcr.io/ianoflynnautomation/bjjeire-seeder
+    repository: ghcr.io/ianoflynnautomation/bjj-platform-seeder
     pullPolicy: Always
     tag: "0.1.6"

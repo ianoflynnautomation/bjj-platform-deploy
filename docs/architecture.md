@@ -146,10 +146,10 @@ partial release.
 | Repository | Owns |
 |---|---|
 | **bjjeire-deploy** (this repo) | Helm charts and their OCI artifacts |
-| [bjjeire](https://github.com/ianoflynnautomation/bjjeire) | Application code and the container images these charts reference |
-| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjjeire-gitops) | Flux resources that consume the charts; owns the live values |
-| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjjeire-terraform-azurerm-aks) | Cluster, identities, Key Vault |
-| [bjjeire-ci-templates](https://github.com/ianoflynnautomation/bjjeire-ci-templates) | Reusable workflows this repo's CI calls |
+| [bjjeire](https://github.com/ianoflynnautomation/bjj-platform) | Application code and the container images these charts reference |
+| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Flux resources that consume the charts; owns the live values |
+| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Cluster, identities, Key Vault |
+| [bjj-platform-ci-templates](https://github.com/ianoflynnautomation/bjj-platform-ci-templates) | Reusable workflows this repo's CI calls |
 
 A template change reaching production takes three steps: release a chart here,
 bump the OCIRepository tag in `bjjeire-gitops`, let Flux reconcile.

@@ -18,7 +18,7 @@ jobs:
     name: Helm
     permissions:
       contents: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/helm-chart-quality.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/helm-chart-quality.yml@v1
     with:
       helm-version: "3.16.4"
       chart-paths: "."
@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/kubernetes-policy-scan.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/kubernetes-policy-scan.yml@v1
     with:
       manifests-artifact: ${{ needs.charts.outputs.artifact-name }}
       kube-score: true

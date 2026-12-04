@@ -44,7 +44,7 @@ data:
         {
           "type": "stat", "title": "Database Storage", "id": 5,
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [{"expr": "sum(mongodb_collstats_storageStats_totalSize{namespace=\"bjjeire-app\",job=\"bjj-mongodb\",database=\"Mongodb\"})", "refId": "A"}],
+          "targets": [{"expr": "sum(mongodb_collstats_storageStats_totalSize{namespace=\"bjjeire-app\",job=\"bjj-mongodb\",database=~\"bjjeire_.+\"})", "refId": "A"}],
           "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
           "gridPos": {"h": 4, "w": 5, "x": 19, "y": 0}
         },
@@ -82,14 +82,14 @@ data:
         {
           "type": "timeseries", "title": "Documents by Collection", "id": 10,
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [{"expr": "mongodb_collstats_storageStats_count{namespace=\"bjjeire-app\",job=\"bjj-mongodb\",database=\"Mongodb\"}", "legendFormat": "{{collection}}", "refId": "A"}],
+          "targets": [{"expr": "mongodb_collstats_storageStats_count{namespace=\"bjjeire-app\",job=\"bjj-mongodb\",database=~\"bjjeire_.+\"}", "legendFormat": "{{collection}}", "refId": "A"}],
           "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
           "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20}
         },
         {
           "type": "timeseries", "title": "Collection Storage", "id": 11,
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "targets": [{"expr": "mongodb_collstats_storageStats_storageSize{namespace=\"bjjeire-app\",job=\"bjj-mongodb\",database=\"Mongodb\"}", "legendFormat": "{{collection}}", "refId": "A"}],
+          "targets": [{"expr": "mongodb_collstats_storageStats_storageSize{namespace=\"bjjeire-app\",job=\"bjj-mongodb\",database=~\"bjjeire_.+\"}", "legendFormat": "{{collection}}", "refId": "A"}],
           "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
           "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20}
         }

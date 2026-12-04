@@ -33,7 +33,7 @@ jobs:
     name: Run Renovate
     permissions:
       contents: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/renovate.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/renovate.yml@v1
     with:
       config-file: renovate.json
       runs-on: ubuntu-24.04
