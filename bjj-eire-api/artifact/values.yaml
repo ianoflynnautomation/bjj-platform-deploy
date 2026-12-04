@@ -47,6 +47,10 @@ api:
     # App binds bjjeire.cors.allowed-origins (a list). Use the indexed form so
     # multiple origins are possible and the key matches the env overlays.
     BJJEIRE_CORS_ALLOWEDORIGINS_0: "https://bjjeire.com"
+    BJJEIRE_ORGANISATION_SLUG: bjjeire
+    BJJEIRE_ORGANISATION_NAME: "BJJ Éire"
+    BJJEIRE_ORGANISATION_PUBLIC_URL: "https://bjjeire.com"
+    BJJEIRE_ORGANISATION_CONTACT_EMAIL: info@bjjeire.com
     RATE_LIMIT_ENABLED: "true"
     RATE_LIMIT_PERMIT_LIMIT: "5"
     RATE_LIMIT_WINDOW_SECONDS: "10"
