@@ -378,13 +378,14 @@ seeder:
   hookPolicy: "post-install"
   backoffLimit: 1
   ttlSecondsAfterFinished: 300
+  jvmOpts: "-XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=50.0"
   resources:
     requests:
       cpu: 100m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       cpu: 500m
-      memory: 256Mi
+      memory: 768Mi
   mongodb:
     host: bjj-mongodb
     port: 27017

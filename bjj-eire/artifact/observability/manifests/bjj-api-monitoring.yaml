@@ -39,6 +39,7 @@ spec:
           for: 2m
           labels:
             severity: warning
+            tenant: bjjeire
           annotations:
             summary: BJJ API Prometheus target is missing
             description: Prometheus has not discovered the local BJJ API target.
@@ -47,6 +48,7 @@ spec:
           for: 2m
           labels:
             severity: critical
+            tenant: bjjeire
           annotations:
             summary: BJJ API is unavailable
             description: Prometheus cannot scrape the local BJJ API metrics endpoint.
@@ -55,6 +57,7 @@ spec:
           for: 5m
           labels:
             severity: warning
+            tenant: bjjeire
           annotations:
             summary: BJJ API is restarting repeatedly
             description: The API container restarted more than twice in 15 minutes.

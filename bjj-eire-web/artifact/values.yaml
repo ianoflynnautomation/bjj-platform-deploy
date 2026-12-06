@@ -50,6 +50,8 @@ frontend:
     APP_CONTACT_EMAIL: info@bjjeire.com
     APP_LOGO_URL: ""
     APP_FAVICON_URL: ""
+    XDG_DATA_HOME: /tmp
+    XDG_CONFIG_HOME: /tmp
 
   resources:
     limits:

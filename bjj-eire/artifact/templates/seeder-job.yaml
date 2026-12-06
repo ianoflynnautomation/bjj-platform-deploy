@@ -89,11 +89,13 @@ spec:
               value: "mongodb://{{ .Values.seeder.mongodb.user }}:$(MONGO_PASSWORD)@{{ .Values.seeder.mongodb.host }}:{{ .Values.seeder.mongodb.port }}/{{ .Values.seeder.mongodb.database }}?authSource=admin&authMechanism=SCRAM-SHA-256&directConnection=true"
             - name: MONGODB_DATABASE
               value: {{ .Values.seeder.mongodb.database | quote }}
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ .Values.seeder.jvmOpts | default "-XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=50.0" | quote }}
           volumeMounts:
             - name: tmp
               mountPath: /tmp
           resources:
-            {{- toYaml (.Values.seeder.resources | default (dict "requests" (dict "cpu" "100m" "memory" "128Mi") "limits" (dict "cpu" "500m" "memory" "256Mi"))) | nindent 12 }}
+            {{- toYaml (.Values.seeder.resources | default (dict "requests" (dict "cpu" "100m" "memory" "256Mi") "limits" (dict "cpu" "500m" "memory" "768Mi"))) | nindent 12 }}
       volumes:
         - name: tmp
           emptyDir: {}
