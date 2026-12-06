@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/ianoflynnautomation/bjj-platform-deploy/compare/web-v0.1.7...web-v0.1.8) (2026-12-06)
+
+
+### ### Features
+
+* add missing variables to frontend and backend ([24867c6](https://github.com/ianoflynnautomation/bjj-platform-deploy/commit/24867c68e8994d7652ab526538962ce659028ba6))
+
 ## [0.1.7](https://github.com/ianoflynnautomation/bjjeire-deploy/compare/web-v0.1.6...web-v0.1.7) (2026-08-20)
 
 

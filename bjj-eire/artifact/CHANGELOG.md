@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.6](https://github.com/ianoflynnautomation/bjj-platform-deploy/compare/umbrella-v0.2.5...umbrella-v0.2.6) (2026-12-06)
+
+
+### ### Features
+
+* add missing variables to frontend and backend ([24867c6](https://github.com/ianoflynnautomation/bjj-platform-deploy/commit/24867c68e8994d7652ab526538962ce659028ba6))
+
 ## [0.2.5](https://github.com/ianoflynnautomation/bjj-platform-deploy/compare/umbrella-v0.2.4...umbrella-v0.2.5) (2026-12-04)
 
 
