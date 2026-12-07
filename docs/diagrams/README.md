@@ -8,7 +8,7 @@ the root element's `content` attribute so the same file reopens as a fully
 editable diagram.
 
 It reads left to right as the delivery flow — chart source → GitHub Actions →
-GHCR OCI artifacts → `bjjeire-gitops` → runtime. The red strip along the bottom
+GHCR OCI artifacts → `bjj-platform-gitops` → runtime. The red strip along the bottom
 is deliberately **not** part of that flow: it collects the files that look like
 deployment configuration and are not.
 
@@ -37,8 +37,8 @@ to both tools.
 
 ## Scope
 
-Two of the five columns belong to other repositories. `bjjeire-gitops` owns
-deployment; the container images come from `bjjeire`. See
+Two of the five columns belong to other repositories. `bjj-platform-gitops` owns
+deployment; the container images come from `bjj-platform`. See
 [../architecture.md](../architecture.md#repository-boundaries).
 
 The Mermaid diagrams in [../ci-cd.md](../ci-cd.md) carry the workflow-level

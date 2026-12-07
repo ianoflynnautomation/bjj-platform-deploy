@@ -14,6 +14,21 @@ permissions:
   contents: read
 
 jobs:
+  # Spec 009 #9180: no old platform name outside scripts/check-platform-name.allow.
+  # Required on the branch protection beside "Helm" (the chart jobs are reusable templates).
+  platform-name:
+    name: Platform name
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check for the old platform name
+        run: scripts/check-platform-name.sh
+
   charts:
     name: Helm
     permissions:
@@ -22,8 +37,8 @@ jobs:
     with:
       helm-version: "3.16.4"
       chart-paths: "."
-      render-charts: bjj-eire/artifact
-      namespace: bjjeire-app
+      render-charts: bjj-platform/artifact
+      namespace: bjj-platform-app
       set-values: |
         bjj-api.api.image.tag=ci
         bjj-frontend.frontend.image.tag=ci

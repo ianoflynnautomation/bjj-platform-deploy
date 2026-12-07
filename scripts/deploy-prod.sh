@@ -2,7 +2,7 @@
 #
 # deploy-prod.sh — deploy the umbrella chart with the prod values overlay.
 #
-# NOTE: 'prod' is reconciled by Flux from the bjjeire-gitops repo. A manual
+# NOTE: 'prod' is reconciled by Flux from the bjj-platform-gitops repo. A manual
 # release here will be reverted, or will fight the reconciler. deploy.sh warns
 # and prompts for confirmation. Prefer changing the GitOps repo instead.
 #

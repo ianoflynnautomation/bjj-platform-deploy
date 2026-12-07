@@ -19,14 +19,14 @@
   ],
   "enabledManagers": ["helmv3"],
   "helmv3": {
-    "managerFilePatterns": ["/(^|/)bjj-eire/artifact/Chart\\.ya?ml$/"]
+    "managerFilePatterns": ["/(^|/)bjj-platform/artifact/Chart\\.ya?ml$/"]
   },
   "packageRules": [
     {
-      "description": "Internal BJJ Éire subcharts pinned in the umbrella. fix: => release-please bumps the umbrella and republishes to OCI.",
+      "description": "Internal BJJ Platform subcharts pinned in the umbrella. fix: => release-please bumps the umbrella and republishes to OCI.",
       "matchManagers": ["helmv3"],
       "matchDepNames": ["bjj-api", "bjj-frontend", "bjj-mongodb"],
-      "groupName": "bjj-eire subcharts",
+      "groupName": "bjj-platform subcharts",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
     }

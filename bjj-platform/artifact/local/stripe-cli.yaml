@@ -1,0 +1,85 @@
+# Local only (minikube / kind): forwards Stripe test-mode events to the API's two
+# webhooks inside the cluster, so no `stripe listen` has to stay open on the host.
+# Never applied by Flux and not part of the chart. See LOCAL_DEVELOPMENT.md §12.
+#
+# Needs the Secret bjj-api-stripe in the same namespace:
+#   secret-key      sk_test_… (or rk_test_…) of the Stripe sandbox
+#   webhook-secret  whsec_… printed by `stripe listen --print-secret` for that key
+#
+# Both containers use the same key, so Stripe signs both streams with the same
+# secret. Each webhook ignores sessions that belong to the other (bjjeireKind,
+# bjj-platform ADR-0016), so both receive every event.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stripe-cli
+  labels:
+    app.kubernetes.io/name: stripe-cli
+    app.kubernetes.io/part-of: bjj-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: stripe-cli
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: stripe-cli
+        app.kubernetes.io/part-of: bjj-platform
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: registration
+          # stripe/stripe-cli v1.56.1
+          image: stripe/stripe-cli@sha256:60f4e41970222f31cb5898c96fbdfa40eff9691abd9a72e46baaf5dbb0a8771b
+          args:
+            - listen
+            - --skip-update
+            - --events
+            - checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
+            - --forward-to
+            - http://bjj-api:8080/api/v1/registration/stripe-webhook
+          env: &stripeEnv
+            - name: STRIPE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bjj-api-stripe
+                  key: secret-key
+            - name: HOME
+              value: /tmp
+          securityContext: &containerSecurity
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts: &tmp
+            - name: tmp
+              mountPath: /tmp
+          resources: &resources
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+        - name: shop
+          image: stripe/stripe-cli@sha256:60f4e41970222f31cb5898c96fbdfa40eff9691abd9a72e46baaf5dbb0a8771b
+          args:
+            - listen
+            - --skip-update
+            - --events
+            - checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
+            - --forward-to
+            - http://bjj-api:8080/api/v1/order/stripe-webhook
+          env: *stripeEnv
+          securityContext: *containerSecurity
+          volumeMounts: *tmp
+          resources: *resources
+      volumes:
+        - name: tmp
+          emptyDir: {}

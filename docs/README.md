@@ -13,7 +13,7 @@
 **New here:** [architecture.md](architecture.md) → [ci-cd.md](ci-cd.md).
 
 **Shipping a change:** [runbooks/release-a-chart.md](runbooks/release-a-chart.md).
-Publishing a chart does not deploy it — the pin in `bjjeire-gitops` has to move
+Publishing a chart does not deploy it — the pin in `bjj-platform-gitops` has to move
 too.
 
 **Something is stuck:** [ci-cd.md § common failures](ci-cd.md#common-failures).
@@ -22,11 +22,11 @@ If it is MongoDB in a rollback loop, go straight to
 
 ## Three things that catch people out
 
-1. **Directory names and chart names differ.** `bjj-eire-web/artifact` contains
+1. **Directory names and chart names differ.** `bjj-platform-web/artifact` contains
    the chart `bjj-frontend`. Helm sees chart names; release-please and Renovate
    see directories.
 2. **`values-dev.yaml`, `values-staging.yaml`, and `values-prod.yaml` are read
-   by no cluster.** Deployed values live in `bjjeire-gitops`
+   by no cluster.** Deployed values live in `bjj-platform-gitops`
    ([ADR-0005](adr/0005-environment-values-are-not-the-deployment-source.md)).
 3. **Releasing a subchart changes nothing on its own.** The umbrella vendors a
    snapshot, so its dependency pin must be bumped and the umbrella re-released

@@ -1,5 +1,5 @@
 {
-  "name": "bjj-eire-helm-aks",
+  "name": "bjj-platform-helm-aks",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
@@ -63,9 +63,9 @@
     "AAD_LOGIN_METHOD": "azurecli"
   },
   "mounts": [
-    "source=bjj-eire-kube,target=/home/vscode/.kube,type=volume",
-    "source=bjj-eire-azure,target=/home/vscode/.azure,type=volume",
-    "source=bjj-eire-minikube,target=/home/vscode/.minikube,type=volume"
+    "source=bjj-platform-kube,target=/home/vscode/.kube,type=volume",
+    "source=bjj-platform-azure,target=/home/vscode/.azure,type=volume",
+    "source=bjj-platform-minikube,target=/home/vscode/.minikube,type=volume"
   ],
   "hostRequirements": {
     "cpus": 4,
@@ -103,9 +103,9 @@
           "**/templates/*.tpl": "helm"
         },
         "yaml.schemas": {
-          "bjj-eire/artifact/values.schema.json": [
-            "bjj-eire/artifact/values.yaml",
-            "bjj-eire/artifact/values-*.yaml"
+          "bjj-platform/artifact/values.schema.json": [
+            "bjj-platform/artifact/values.yaml",
+            "bjj-platform/artifact/values-*.yaml"
           ],
           "kubernetes": "manifests/**/*.yaml"
         },

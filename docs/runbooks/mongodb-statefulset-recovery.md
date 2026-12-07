@@ -1,5 +1,7 @@
 # MongoDB StatefulSet recovery
 
+> A cluster that has not moved yet still uses the old names. See [the runbooks index](README.md).
+
 ## Symptom
 
 A `HelmRelease` upgrade fails, rolls back, retries on the next interval, and
@@ -31,18 +33,18 @@ pod and, critically, the PersistentVolumeClaim in place.
 
 ```bash
 # 1. Confirm what you are about to orphan
-kubectl -n bjjeire-app get statefulset bjj-mongodb
-kubectl -n bjjeire-app get pvc
-kubectl -n bjjeire-app get pods -l app.kubernetes.io/name=bjj-mongodb
+kubectl -n bjj-platform-app get statefulset bjj-mongodb
+kubectl -n bjj-platform-app get pvc
+kubectl -n bjj-platform-app get pods -l app.kubernetes.io/name=bjj-mongodb
 
 # 2. Delete the StatefulSet object only
-kubectl -n bjjeire-app delete statefulset bjj-mongodb --cascade=orphan
+kubectl -n bjj-platform-app delete statefulset bjj-mongodb --cascade=orphan
 
 # 3. Confirm the pod and PVC survived
-kubectl -n bjjeire-app get pods,pvc
+kubectl -n bjj-platform-app get pods,pvc
 
 # 4. Force Flux to recreate it from the chart
-flux reconcile helmrelease bjj-eire -n bjjeire-app --force --reset
+flux reconcile helmrelease bjj-platform -n bjj-platform-app --force --reset
 ```
 
 `--force` re-runs the upgrade; `--reset` clears the failure counter so
@@ -51,9 +53,9 @@ remediation does not immediately roll back again.
 Then verify:
 
 ```bash
-flux get hr -n bjjeire-app
-kubectl -n bjjeire-app get statefulset bjj-mongodb
-kubectl -n bjjeire-app logs -l app.kubernetes.io/name=bjj-mongodb --tail=50
+flux get hr -n bjj-platform-app
+kubectl -n bjj-platform-app get statefulset bjj-mongodb
+kubectl -n bjj-platform-app logs -l app.kubernetes.io/name=bjj-mongodb --tail=50
 ```
 
 The new StatefulSet adopts the existing pod and PVC by selector, so the data

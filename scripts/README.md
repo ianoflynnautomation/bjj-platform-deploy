@@ -1,11 +1,11 @@
 # `scripts/`
 
-Deploys the **single `bjj-eire` umbrella release** from `bjj-eire/artifact`.
+Deploys the **single `bjj-platform` umbrella release** from `bjj-platform/artifact`.
 The umbrella pulls in `bjj-mongodb`, `bjj-api` and `bjj-frontend` as `file://`
 subchart dependencies, plus the seeder hook Job.
 
 > **These are local-cluster convenience wrappers.** `dev`, `staging` and `prod`
-> are reconciled by Flux from the `bjjeire-gitops` repo. Running these against
+> are reconciled by Flux from the `bjj-platform-gitops` repo. Running these against
 > those clusters fights the reconciler — the scripts warn and prompt first.
 > See `docs/architecture.md`.
 
@@ -47,8 +47,8 @@ the wrappers too**. Files in `lib/` are sourced, never executed directly.
 | Option                         | Default       | Effect                                                             |
 | ------------------------------ | ------------- | ------------------------------------------------------------------ |
 | `--env <local\|dev\|staging\|prod>` | `local`   | Selects the `values-<env>.yaml` overlay                            |
-| `--namespace <name>`           | `bjjeire-app` | Target namespace                                                   |
-| `--release <name>`             | `bjj-eire`    | Helm release name                                                  |
+| `--namespace <name>`           | `bjj-platform-app` | Target namespace                                                   |
+| `--release <name>`             | `bjj-platform`    | Helm release name                                                  |
 | `--skip-mongodb`               | off           | `--set bjj-mongodb.mongodb.enabled=false`                          |
 | `--skip-api`                   | off           | `--set bjj-api.api.enabled=false`                                  |
 | `--skip-frontend`              | off           | `--set bjj-frontend.frontend.enabled=false`                        |
@@ -96,7 +96,7 @@ not validate.
 ./scripts/deploy-local.sh --repair-mongodb-sts
 
 # Deploy into a throwaway namespace
-./scripts/deploy-local.sh --namespace bjjeire-scratch --release bjj-scratch
+./scripts/deploy-local.sh --namespace bjj-platform-scratch --release bjj-scratch
 ```
 
 ## What a deploy does, in order
@@ -132,14 +132,14 @@ byte-identical, so `helm upgrade` correctly decides there is nothing to do and
 After rebuilding an image, restart the workload explicitly:
 
 ```bash
-kubectl rollout restart deployment/bjj-frontend --namespace bjjeire-app
-kubectl rollout restart deployment/bjj-api      --namespace bjjeire-app
+kubectl rollout restart deployment/bjj-frontend --namespace bjj-platform-app
+kubectl rollout restart deployment/bjj-api      --namespace bjj-platform-app
 ```
 
 Confirm the running pod actually picked it up — compare the image IDs:
 
 ```bash
-kubectl get pod -n bjjeire-app -l app.kubernetes.io/component=frontend \
+kubectl get pod -n bjj-platform-app -l app.kubernetes.io/component=frontend \
   -o jsonpath='{.items[*].status.containerStatuses[0].imageID}{"\n"}'
 
 eval $(minikube docker-env)
@@ -147,7 +147,7 @@ docker images --no-trunc --format '{{.Repository}}:{{.Tag}} {{.ID}}' | grep bjj-
 ```
 
 Image build instructions live in
-[`bjj-eire/artifact/LOCAL_DEVELOPMENT.md`](../bjj-eire/artifact/LOCAL_DEVELOPMENT.md)
+[`bjj-platform/artifact/LOCAL_DEVELOPMENT.md`](../bjj-platform/artifact/LOCAL_DEVELOPMENT.md)
 §7. With the `docker` driver **and** the `docker` runtime, building through
 `eval $(minikube docker-env)` writes straight into the node's daemon — no load
 step, no manifest-list pitfall, and the layer cache still works:
@@ -185,14 +185,14 @@ place, and the new StatefulSet re-adopts the pod by selector:
 or manually:
 
 ```bash
-kubectl delete statefulset bjj-mongodb -n bjjeire-app --cascade=orphan
+kubectl delete statefulset bjj-mongodb -n bjj-platform-app --cascade=orphan
 ```
 
 **Your data is retained** — deleting a StatefulSet never deletes PVCs created
 from its `volumeClaimTemplates`. Verify before and after:
 
 ```bash
-kubectl get pvc -n bjjeire-app   # mongodb-data-bjj-mongodb-0 stays Bound
+kubectl get pvc -n bjj-platform-app   # mongodb-data-bjj-mongodb-0 stays Bound
 ```
 
 Note that the pod *will* be rolled afterwards if the pod template also changed
@@ -207,7 +207,7 @@ network and is not routable from the host — `https://app.bjj.local` will hang
 and time out. Use a port-forward:
 
 ```bash
-kubectl port-forward --namespace bjjeire-app service/bjj-frontend 8080:80
+kubectl port-forward --namespace bjj-platform-app service/bjj-frontend 8080:80
 ```
 
 - Frontend — <http://localhost:8080>
@@ -216,20 +216,20 @@ kubectl port-forward --namespace bjjeire-app service/bjj-frontend 8080:80
 
 Direct ingress access (and therefore `--update-hosts`) only works on Linux, or
 with a driver that exposes its network to the host. Full detail in
-[`LOCAL_DEVELOPMENT.md`](../bjj-eire/artifact/LOCAL_DEVELOPMENT.md) §6.
+[`LOCAL_DEVELOPMENT.md`](../bjj-platform/artifact/LOCAL_DEVELOPMENT.md) §6.
 
 ---
 
 ## Troubleshooting
 
 ```bash
-helm status bjj-eire  --namespace bjjeire-app
-helm history bjj-eire --namespace bjjeire-app
-helm get values bjj-eire --namespace bjjeire-app
+helm status bjj-platform  --namespace bjj-platform-app
+helm history bjj-platform --namespace bjj-platform-app
+helm get values bjj-platform --namespace bjj-platform-app
 
-kubectl get pods,svc,ingress --namespace bjjeire-app
-kubectl logs --namespace bjjeire-app deployment/bjj-api --tail=200
-kubectl logs --namespace bjjeire-app -l app.kubernetes.io/component=seeder
+kubectl get pods,svc,ingress --namespace bjj-platform-app
+kubectl logs --namespace bjj-platform-app deployment/bjj-api --tail=200
+kubectl logs --namespace bjj-platform-app -l app.kubernetes.io/component=seeder
 ```
 
 | Symptom | Cause / fix |
@@ -237,7 +237,7 @@ kubectl logs --namespace bjjeire-app -l app.kubernetes.io/component=seeder
 | `ErrImageNeverPull` | The `:local` image isn't in the node's runtime. Rebuild via `minikube docker-env`. |
 | Pod runs stale code after a redeploy | You rebuilt but didn't `kubectl rollout restart` — see above. |
 | `Forbidden: updates to statefulset spec...` | MongoDB VCT drift — use `--repair-mongodb-sts`. |
-| `another operation ... in progress` | Release stuck `pending-*`: `helm rollback bjj-eire -n bjjeire-app`. |
+| `another operation ... in progress` | Release stuck `pending-*`: `helm rollback bjj-platform -n bjj-platform-app`. |
 | Release stuck `failed` | `helm upgrade` retries from it; the script warns but proceeds. |
 | `app.bjj.local` times out | Expected on macOS/Docker driver — port-forward instead. |
 | Ingress 404 | Check the ingress controller and, on Linux, `/etc/hosts`. |

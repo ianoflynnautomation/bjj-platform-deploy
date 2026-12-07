@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 `charts` runs `helm lint` across `chart-paths: "."`, then renders
-`bjj-eire/artifact` into namespace `bjjeire-app` with:
+`bjj-platform/artifact` into namespace `bjj-platform-app` with:
 
 ```yaml
 set-values: |
@@ -64,10 +64,10 @@ changelog:
 
 | Directory | Component | Tag | Release type |
 |---|---|---|---|
-| `bjj-eire/artifact` | `umbrella` | `umbrella-v${version}` | `helm` |
-| `bjj-eire-api/artifact` | `api` | `api-v${version}` | `helm` |
-| `bjj-eire-web/artifact` | `web` | `web-v${version}` | `helm` |
-| `bjj-eire-mongodb/artifact` | `mongodb` | `mongodb-v${version}` | `helm` |
+| `bjj-platform/artifact` | `umbrella` | `umbrella-v${version}` | `helm` |
+| `bjj-platform-api/artifact` | `api` | `api-v${version}` | `helm` |
+| `bjj-platform-web/artifact` | `web` | `web-v${version}` | `helm` |
+| `bjj-platform-mongodb/artifact` | `mongodb` | `mongodb-v${version}` | `helm` |
 
 `bump-minor-pre-major` and `bump-patch-for-minor-pre-major` are both on, so
 while charts are pre-1.0 a `feat:` bumps the patch and a breaking change bumps
@@ -86,8 +86,12 @@ release PR is **merged**, not on every push to main.
 - The version in `Chart.yaml` must match the tag, or the publish fails the
   `expected-version` check rather than pushing a mislabelled artifact.
 
-It is `workflow_dispatch`, so you can **re-publish any tag by hand** — useful
-when a push failed transiently. Pass e.g. `umbrella-v0.2.3`.
+It is `workflow_dispatch`, so you can **re-publish a tag by hand** — useful
+when a push failed transiently. Pass e.g. `umbrella-v0.3.0`. Only tags cut after
+the folders were renamed to `bjj-platform*` can be re-published: the workflow
+checks out the tag and maps the component to today's folder, which an older tag
+does not have. Releases up to `umbrella-v0.2.6`, `api-v0.1.8`, `web-v0.1.8` and
+`mongodb-v0.1.6` are already published and are not re-published.
 
 ## Renovate
 
@@ -95,7 +99,7 @@ when a push failed transiently. Pass e.g. `umbrella-v0.2.3`.
 
 ```json
 "helmv3": {
-  "managerFilePatterns": ["/(^|/)bjj-eire/artifact/Chart\\.ya?ml$/"]
+  "managerFilePatterns": ["/(^|/)bjj-platform/artifact/Chart\\.ya?ml$/"]
 }
 ```
 
@@ -112,13 +116,13 @@ Renovate needs `read:packages` on ghcr.io; the charts are private.
 Publishing to GHCR does **not** deploy anything. Flux pins an exact tag:
 
 ```yaml
-# bjjeire-gitops/kubernetes/apps/base/bjj-eire/app/ocirepository.yaml
+# bjj-platform-gitops/kubernetes/apps/base/bjj-platform/app/ocirepository.yaml
 ref:
-  tag: "0.2.3"
-url: oci://ghcr.io/ianoflynnautomation/bjj-eire
+  tag: "0.3.0"
+url: oci://ghcr.io/ianoflynnautomation/bjj-platform
 ```
 
-Rolling out means bumping that tag in `bjjeire-gitops` and letting Flux
+Rolling out means bumping that tag in `bjj-platform-gitops` and letting Flux
 reconcile. See [runbooks/release-a-chart.md](runbooks/release-a-chart.md).
 
 ## Common failures
@@ -129,5 +133,5 @@ reconcile. See [runbooks/release-a-chart.md](runbooks/release-a-chart.md).
 | Release PR never appears | No conventional commit touched that component's directory since its last tag |
 | Subchart released but nothing changed in-cluster | The umbrella's dependency pin was not bumped, or the GitOps OCIRepository tag was not moved |
 | `helm dependency build` fails locally | A subchart version in `Chart.yaml` does not exist in the sibling directory |
-| CI renders but the cluster disagrees | CI renders `values.yaml` only; the cluster's values live in `bjjeire-gitops` |
+| CI renders but the cluster disagrees | CI renders `values.yaml` only; the cluster's values live in `bjj-platform-gitops` |
 | HelmRelease upgrade stuck on MongoDB | StatefulSet `volumeClaimTemplates` immutability — [runbooks/mongodb-statefulset-recovery.md](runbooks/mongodb-statefulset-recovery.md) |

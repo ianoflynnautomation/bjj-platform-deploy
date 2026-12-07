@@ -1,8 +1,8 @@
 <div align="center">
 
-# BJJ Éire — Helm Charts
+# BJJ Platform — Helm Charts
 
-**Helm charts for the BJJ Éire platform** — a React 19 SPA, a Java 25 / Spring Boot API, and MongoDB, delivered to AKS by Flux.
+**Helm charts for BJJ Platform** — a React 19 SPA, a Java 25 / Spring Boot API, and MongoDB, delivered to AKS by Flux.
 
 [![CI](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/ci.yml)
 [![Release](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/release.yml/badge.svg)](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/release.yml)
@@ -20,7 +20,7 @@
 
 This repository **produces chart artifacts; it does not deploy them.** Charts
 are published to GHCR as OCI artifacts, and [Flux](https://fluxcd.io) pulls
-them from [`bjjeire-gitops`](https://github.com/ianoflynnautomation/bjj-platform-gitops),
+them from [`bjj-platform-gitops`](https://github.com/ianoflynnautomation/bjj-platform-gitops),
 which owns the values each cluster actually runs.
 
 ![Chart and delivery architecture](docs/diagrams/architecture.drawio.svg)
@@ -41,10 +41,10 @@ Note that **directory names and chart names differ**:
 
 | Directory | Chart | Version | Description |
 |---|---|---|---|
-| `bjj-eire/artifact` | `bjj-eire` | 0.2.3 | Umbrella, plus the seeder hook Job |
-| `bjj-eire-api/artifact` | `bjj-api` | 0.1.7 | Java 25 / Spring Boot REST API |
-| `bjj-eire-web/artifact` | `bjj-frontend` | 0.1.6 | React 19 SPA served by Caddy |
-| `bjj-eire-mongodb/artifact` | `bjj-mongodb` | 0.1.5 | MongoDB 8.2 with persistent storage |
+| `bjj-platform/artifact` | `bjj-platform` | 0.3.0, the first release under this name | Umbrella, plus the seeder hook Job |
+| `bjj-platform-api/artifact` | `bjj-api` | 0.1.8 | Java 25 / Spring Boot REST API |
+| `bjj-platform-web/artifact` | `bjj-frontend` | 0.1.8 | React 19 SPA served by Caddy |
+| `bjj-platform-mongodb/artifact` | `bjj-mongodb` | 0.1.6 | MongoDB 8.2 with persistent storage |
 
 The umbrella depends on its siblings by `file://` path. `charts/` and
 `Chart.lock` are gitignored build output — run `helm dependency build` after
@@ -55,7 +55,7 @@ cloning.
 ```
 1. Merge a conventional commit touching the chart's directory
 2. Merge the release PR  →  tag  →  publish-chart.yml  →  oci://ghcr.io/…:<version>
-3. Bump the OCIRepository tag in bjjeire-gitops  →  Flux reconciles
+3. Bump the OCIRepository tag in bjj-platform-gitops  →  Flux reconciles
 ```
 
 Publishing a chart does **not** deploy it. Step 3 is required, and for a
@@ -63,18 +63,19 @@ subchart change the umbrella's dependency pin has to be bumped first. Full
 procedure: [docs/runbooks/release-a-chart.md](docs/runbooks/release-a-chart.md).
 
 The OCI tag is the chart version **without the `v`** — git tag
-`umbrella-v0.2.3` publishes `bjj-eire:0.2.3`.
+`umbrella-v0.3.0` publishes `bjj-platform:0.3.0`. Releases up to
+`umbrella-v0.2.6` were published as `bjj-eire` and stay in the registry under that name.
 
 ## Where values live
 
 | File | Consumed by |
 |---|---|
 | `values.yaml` | Every render — chart defaults |
-| `values-ephemeral.yaml` | Preview environments, via a copy in `bjjeire-gitops` |
+| `values-ephemeral.yaml` | Preview environments, via a copy in `bjj-platform-gitops` |
 | `values-local.yaml` | `helm install` on minikube / kind |
 | `values-dev.yaml`, `values-staging.yaml`, `values-prod.yaml` | **Nothing — legacy** |
 
-Deployed configuration lives in `bjjeire-gitops`, which supplies `values:`
+Deployed configuration lives in `bjj-platform-gitops`, which supplies `values:`
 inline in its `HelmRelease` and never reads the files here. The dev, staging,
 and prod files are left over from the pre-GitOps era, when this repository
 deployed with a kubeconfig and nginx Ingress — the clusters now run Istio
@@ -84,14 +85,14 @@ ambient with Gateway API. See
 ## Local development
 
 ```bash
-helm dependency build bjj-eire/artifact
+helm dependency build bjj-platform/artifact
 
 MONGO_PW=$(echo -n 'change-me' | base64)
 
-helm upgrade --install bjj-eire bjj-eire/artifact \
-  --namespace bjjeire-app --create-namespace \
-  -f bjj-eire/artifact/values.yaml \
-  -f bjj-eire/artifact/values-local.yaml \
+helm upgrade --install bjj-platform bjj-platform/artifact \
+  --namespace bjj-platform-app --create-namespace \
+  -f bjj-platform/artifact/values.yaml \
+  -f bjj-platform/artifact/values-local.yaml \
   --set "bjj-api.secrets.mongodbRootPassword.value=${MONGO_PW}" \
   --set "bjj-mongodb.secrets.mongodbRootPassword.value=${MONGO_PW}" \
   --wait --timeout 10m
@@ -130,10 +131,10 @@ breaks.
 
 | Repository | Owns |
 |---|---|
-| **bjjeire-deploy** (this repo) | Helm charts and their OCI artifacts |
-| [bjjeire](https://github.com/ianoflynnautomation/bjj-platform) | Application code and the container images these charts reference |
-| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Flux resources; owns the live values and the chart version pin |
-| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Cluster, identities, Key Vault |
+| **bjj-platform-deploy** (this repo) | Helm charts and their OCI artifacts |
+| [bjj-platform](https://github.com/ianoflynnautomation/bjj-platform) | Application code and the container images these charts reference |
+| [bjj-platform-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Flux resources; owns the live values and the chart version pin |
+| [bjj-platform-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Cluster, identities, Key Vault |
 
 ## Contributing
 

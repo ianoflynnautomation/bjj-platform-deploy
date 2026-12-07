@@ -1,0 +1,167 @@
+nameOverride: "bjj-api"
+fullnameOverride: "bjj-api"
+
+api:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: bjj-api
+    pullPolicy: IfNotPresent
+    tag: "local"
+
+  imagePullSecrets: []
+
+  serviceAccount:
+    create: true
+    annotations: {}
+    name: ""
+    # true required for Azure Workload Identity; set false if unused
+    automount: true
+
+  podAnnotations: {}
+
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 1000
+    capabilities:
+      drop:
+        - ALL
+
+  service:
+    type: ClusterIP
+    port: 8080
+
+  springProfiles: ""
+  jvmOpts: "-XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=50.0"
+
+  env:
+    # App binds bjj-platform.cors.allowed-origins (a list). Use the indexed form so
+    # multiple origins are possible and the key matches the env overlays.
+    BJJPLATFORM_CORS_ALLOWEDORIGINS_0: "https://bjjeire.com"
+    BJJPLATFORM_ORGANISATION_SLUG: bjjeire
+    BJJPLATFORM_ORGANISATION_NAME: "BJJ Éire"
+    BJJPLATFORM_ORGANISATION_PUBLICURL: "https://bjjeire.com"
+    BJJPLATFORM_ORGANISATION_CONTACTEMAIL: info@bjjeire.com
+    RATE_LIMIT_ENABLED: "true"
+    RATE_LIMIT_PERMIT_LIMIT: "5"
+    RATE_LIMIT_WINDOW_SECONDS: "10"
+    RATE_LIMIT_REJECTION_STATUS_CODE: "429"
+    READ_ONLY_MODE_ENABLED: "true"
+    ENTRA_ISSUER_URI: "https://login.microsoftonline.com/REPLACE_WITH_YOUR_TENANT_ID/v2.0"
+    ENTRA_AUDIENCE: "api://REPLACE_WITH_YOUR_CLIENT_ID"
+    ENTRA_AUDIENCE_URI: "api://REPLACE_WITH_YOUR_CLIENT_ID"
+    DONATION_BITCOIN_ADDRESS: ""
+
+  # Environment variables read from existing Secrets, for values that must not sit in
+  # `env` (which renders into a ConfigMap). Each item: name, secretName, key, and
+  # optional (default false; true lets the pod start without the Secret, keeping any
+  # `env` value of the same name). The chart never creates these Secrets.
+  #   - { name: STRIPE_SECRET_KEY, secretName: bjj-api-stripe, key: secret-key }
+  secretEnv: []
+
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+
+  livenessProbe:
+    httpGet:
+      path: /actuator/health/liveness
+      port: http
+      scheme: HTTP
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 10
+    failureThreshold: 3
+    successThreshold: 1
+
+  readinessProbe:
+    httpGet:
+      path: /actuator/health/readiness
+      port: http
+      scheme: HTTP
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+    successThreshold: 1
+
+  startupProbe:
+    httpGet:
+      path: /actuator/health/readiness
+      port: http
+      scheme: HTTP
+    initialDelaySeconds: 0
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 30
+    successThreshold: 1
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+
+  podDisruptionBudget:
+    enabled: false
+    minAvailable: 1
+    maxUnavailable: ""
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
+
+mongodb:
+  config:
+    user: admin
+    host: bjj-mongodb
+    port: 27017
+    database: bjj_platform_dev
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+  hosts:
+    - host: api.bjj.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: bjj-tls-secret
+      hosts:
+        - api.bjj.local
+
+secrets:
+  mongodbRootPassword:
+    enabled: true
+    create: false
+    name: bjj-mongodb-root-password
+    key: mongodb-password
+    value: ""
+
+azure:
+  enabled: false
+  tenantId: ""
+  keyVaultName: ""
+  acrName: ""
+  workloadIdentity:
+    enabled: false
+    clientId: ""

@@ -1,6 +1,6 @@
 {
-  "bjj-eire/artifact": "0.2.6",
-  "bjj-eire-api/artifact": "0.1.8",
-  "bjj-eire-mongodb/artifact": "0.1.6",
-  "bjj-eire-web/artifact": "0.1.8"
+  "bjj-platform/artifact": "0.2.6",
+  "bjj-platform-api/artifact": "0.1.8",
+  "bjj-platform-mongodb/artifact": "0.1.6",
+  "bjj-platform-web/artifact": "0.1.8"
 }

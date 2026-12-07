@@ -1,5 +1,7 @@
 # Sync ephemeral values
 
+> A cluster that has not moved yet still uses the old names. See [the runbooks index](README.md).
+
 ## The problem
 
 `values-ephemeral.yaml` exists in **two repositories**, and the copy in this one
@@ -7,15 +9,15 @@ is not the copy that runs.
 
 | Location | Role |
 |---|---|
-| `bjj-eire/artifact/values-ephemeral.yaml` (here) | Declared source of truth |
-| `bjjeire-gitops/kubernetes/apps/base/bjj-eire-preview/controller/values-ephemeral.yaml` | **What actually runs** |
+| `bjj-platform/artifact/values-ephemeral.yaml` (here) | Declared source of truth |
+| `bjj-platform-gitops/kubernetes/apps/base/bjj-platform-preview/controller/values-ephemeral.yaml` | **What actually runs** |
 
-The GitOps copy is loaded as the `bjj-eire-ephemeral-values` ConfigMap by a
+The GitOps copy is loaded as the `bjj-platform-ephemeral-values` ConfigMap by a
 `configMapGenerator`:
 
 ```yaml
-# bjj-eire-preview/controller/kustomization.yaml
-- name: bjj-eire-ephemeral-values
+# bjj-platform-preview/controller/kustomization.yaml
+- name: bjj-platform-ephemeral-values
   files:
     - values.yaml=values-ephemeral.yaml
 ```
@@ -55,7 +57,7 @@ frontend's fail-closed feature flags silently redirect every feature route to
 ## Changing preview values
 
 1. **Edit the GitOps copy** —
-   `bjjeire-gitops/kubernetes/apps/base/bjj-eire-preview/controller/values-ephemeral.yaml`.
+   `bjj-platform-gitops/kubernetes/apps/base/bjj-platform-preview/controller/values-ephemeral.yaml`.
    That is the change that takes effect.
 2. **Mirror it here** so the declared source of truth stays honest.
 3. Open both pull requests together and reference each from the other.
@@ -65,8 +67,8 @@ frontend's fail-closed feature flags silently redirect every feature route to
 Do it in this direction, once:
 
 ```bash
-DEPLOY=~/Sources/bjjeire-deploy/bjj-eire/artifact/values-ephemeral.yaml
-GITOPS=~/Sources/bjjeire-gitops/kubernetes/apps/base/bjj-eire-preview/controller/values-ephemeral.yaml
+DEPLOY=~/Sources/bjj-platform-deploy/bjj-platform/artifact/values-ephemeral.yaml
+GITOPS=~/Sources/bjj-platform-gitops/kubernetes/apps/base/bjj-platform-preview/controller/values-ephemeral.yaml
 
 diff "$GITOPS" "$DEPLOY"
 ```
@@ -77,11 +79,11 @@ comments. Then copy the reconciled file to both paths and verify it still
 renders:
 
 ```bash
-cd ~/Sources/bjjeire-deploy
-helm dependency build bjj-eire/artifact
-helm template bjj-eire bjj-eire/artifact \
-  -f bjj-eire/artifact/values.yaml \
-  -f bjj-eire/artifact/values-ephemeral.yaml \
+cd ~/Sources/bjj-platform-deploy
+helm dependency build bjj-platform/artifact
+helm template bjj-platform bjj-platform/artifact \
+  -f bjj-platform/artifact/values.yaml \
+  -f bjj-platform/artifact/values-ephemeral.yaml \
   --namespace pr-0 > /dev/null && echo OK
 ```
 

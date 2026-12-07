@@ -12,25 +12,25 @@
     { "type": "ci",    "section": "### CI",             "hidden": true }
   ],
   "packages": {
-    "bjj-eire/artifact": {
+    "bjj-platform/artifact": {
       "release-type": "helm",
       "component": "umbrella",
       "tag-name": "umbrella-v${version}",
       "changelog-path": "CHANGELOG.md"
     },
-    "bjj-eire-api/artifact": {
+    "bjj-platform-api/artifact": {
       "release-type": "helm",
       "component": "api",
       "tag-name": "api-v${version}",
       "changelog-path": "CHANGELOG.md"
     },
-    "bjj-eire-mongodb/artifact": {
+    "bjj-platform-mongodb/artifact": {
       "release-type": "helm",
       "component": "mongodb",
       "tag-name": "mongodb-v${version}",
       "changelog-path": "CHANGELOG.md"
     },
-    "bjj-eire-web/artifact": {
+    "bjj-platform-web/artifact": {
       "release-type": "helm",
       "component": "web",
       "tag-name": "web-v${version}",

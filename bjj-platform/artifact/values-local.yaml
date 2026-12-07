@@ -1,0 +1,164 @@
+bjj-mongodb:
+  mongodb:
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+    persistence:
+      storageClassName: standard
+      size: 2Gi
+    metrics:
+      enabled: true
+
+bjj-api:
+  api:
+    image:
+      repository: bjj-api
+      tag: "local"
+      pullPolicy: Never
+    springProfiles: local
+    env:
+      BJJPLATFORM_CORS_ALLOWEDORIGINS_0: "https://localhost:5173"
+      BJJPLATFORM_CORS_ALLOWEDORIGINS_1: "http://localhost:5173"
+      BJJPLATFORM_CORS_ALLOWEDORIGINS_2: "https://app.bjj.local"
+      BJJPLATFORM_CORS_ALLOWEDORIGINS_3: "http://app.bjj.local"
+      # The port-forwarded site (LOCAL_DEVELOPMENT.md §6). The browser sends this
+      # Origin on every write, and the API answers 403 "Invalid CORS request" without it.
+      BJJPLATFORM_CORS_ALLOWEDORIGINS_4: "http://localhost:8080"
+      # Read by images built before the API takes the bjj-platform prefix (spec 009
+      # slice 4); after it, the indexed list above replaces the default this sets.
+      CORS_ALLOWED_ORIGIN: "http://localhost:8080"
+      RATE_LIMIT_ENABLED: "false"
+      RATE_LIMIT_PERMIT_LIMIT: "5"
+      RATE_LIMIT_WINDOW_SECONDS: "10"
+      RATE_LIMIT_REJECTION_STATUS_CODE: "429"
+      # Off locally, as in docker-compose.override.java-local.yml. Read-only mode
+      # answers 405 to local sign-in (/api/v1/local-sign-in/*), which it does not
+      # exempt; production keeps it on and has no local sign-in (ADR-0013, ADR-0014).
+      READ_ONLY_MODE_ENABLED: "false"
+      FEATURE_COMPETITIONS: "true"
+      FEATURE_MERCH: "true"
+      # Stripe test placeholders from application.yml. Checkout returns to the
+      # port-forwarded site, not the Compose port 3000.
+      STRIPE_SECRET_KEY: "sk_test_REPLACE_ME"
+      STRIPE_WEBHOOK_SECRET: "whsec_REPLACE_ME"
+      STRIPE_SHOP_WEBHOOK_SECRET: "whsec_REPLACE_ME"
+      STRIPE_SUCCESS_URL_BASE: "http://localhost:8080"
+      LOCAL_SIGN_IN_ENABLED: "true"
+      LOCAL_SIGN_IN_SECRET: "local-development-only-not-a-real-secret"
+      OTEL_SDK_DISABLED: "true"
+      BJJPLATFORM_ORGANISATION_SLUG: bjjeire
+      BJJPLATFORM_ORGANISATION_NAME: "BJJ Éire"
+      BJJPLATFORM_ORGANISATION_PUBLICURL: "http://localhost:8080"
+      BJJPLATFORM_ORGANISATION_CONTACTEMAIL: info@bjjeire.com
+      DONATION_BITCOIN_ADDRESS: ""
+
+    # Stripe test mode (LOCAL_DEVELOPMENT.md §12). The keys come from the Secret
+    # bjj-api-stripe, never from this file. optional: without the Secret the API
+    # starts on the placeholders above and payments are off. Both webhooks use the
+    # one secret `stripe listen --print-secret` gives for this key.
+    secretEnv:
+      - { name: STRIPE_SECRET_KEY, secretName: bjj-api-stripe, key: secret-key, optional: true }
+      - { name: STRIPE_WEBHOOK_SECRET, secretName: bjj-api-stripe, key: webhook-secret, optional: true }
+      - { name: STRIPE_SHOP_WEBHOOK_SECRET, secretName: bjj-api-stripe, key: webhook-secret, optional: true }
+
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
+
+  ingress:
+    hosts:
+      - host: api.bjj.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: bjj-tls-secret
+        hosts:
+          - api.bjj.local
+
+bjj-frontend:
+  frontend:
+    image:
+      repository: bjj-frontend
+      tag: "local"
+      pullPolicy: Never
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 101
+      fsGroup: 101
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      runAsUser: 101
+      capabilities:
+        drop:
+          - ALL
+        add:
+          - NET_BIND_SERVICE
+    env:
+      NODE_ENV: production
+      PORT: "80"
+      SERVICES_API_HTTP_0: "http://bjj-api:8080"
+      APP_ORGANISATION_NAME: "BJJ Éire"
+      APP_URL: "http://localhost:8080"
+      APP_CONTACT_EMAIL: info@bjjeire.com
+      APP_LOCAL_SIGN_IN: "true"
+      APP_API_URL: ""
+      APP_LOGO_URL: ""
+      APP_FAVICON_URL: ""
+      APP_MSAL_CLIENT_ID: ""
+      APP_MSAL_AUTHORITY: ""
+      APP_MSAL_API_SCOPE: ""
+      APP_ATHLETE_CLIENT_ID: ""
+      APP_ATHLETE_AUTHORITY: ""
+      APP_ATHLETE_SCOPE: ""
+      APP_SOCIAL_INSTAGRAM_URL: ""
+      APP_SOCIAL_FACEBOOK_URL: ""
+      APP_GITHUB_URL: ""
+      APP_CF_BEACON_TOKEN: ""
+      XDG_DATA_HOME: /tmp
+      XDG_CONFIG_HOME: /tmp
+    autoscaling:
+      enabled: false
+    resources:
+      limits:
+        cpu: 250m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+    waitForApi:
+      enabled: false
+
+  ingress:
+    hosts:
+      - host: app.bjj.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: bjj-tls-secret
+        hosts:
+          - app.bjj.local
+
+seeder:
+  enabled: true
+  force: true
+  environment: Development
+  hookPolicy: "post-install,post-upgrade"
+  dataset: "test"
+  image:
+    repository: bjj-seeder
+    tag: "local"
+    pullPolicy: Never

@@ -16,7 +16,7 @@ Istio Gateway API instead
 
 ## Build images
 
-From the application repository (`bjjeire`):
+From the application repository (`bjj-platform`):
 
 ```bash
 docker build -t bjj-api:local -f src/bjjeire-api/Dockerfile .
@@ -34,7 +34,7 @@ There is no `charts/` in a fresh checkout — the subcharts are vendored at buil
 time ([ADR-0001](../adr/0001-umbrella-chart-with-local-path-dependencies.md)):
 
 ```bash
-helm dependency build bjj-eire/artifact
+helm dependency build bjj-platform/artifact
 ```
 
 Then:
@@ -42,10 +42,10 @@ Then:
 ```bash
 MONGO_PW=$(echo -n 'change-me' | base64)
 
-helm upgrade --install bjj-eire bjj-eire/artifact \
-  --namespace bjjeire-app --create-namespace \
-  -f bjj-eire/artifact/values.yaml \
-  -f bjj-eire/artifact/values-local.yaml \
+helm upgrade --install bjj-platform bjj-platform/artifact \
+  --namespace bjj-platform-app --create-namespace \
+  -f bjj-platform/artifact/values.yaml \
+  -f bjj-platform/artifact/values-local.yaml \
   --set "bjj-api.secrets.mongodbRootPassword.value=${MONGO_PW}" \
   --set "bjj-mongodb.secrets.mongodbRootPassword.value=${MONGO_PW}" \
   --wait --timeout 10m
@@ -76,7 +76,7 @@ install hangs or rolls back, check the Job before anything else — you have
 `ttlSecondsAfterFinished: 300` to read its logs:
 
 ```bash
-kubectl -n bjjeire-app logs job/bjj-eire-seeder
+kubectl -n bjj-platform-app logs job/bjj-platform-seeder
 ```
 
 ## Render without installing
@@ -84,12 +84,12 @@ kubectl -n bjjeire-app logs job/bjj-eire-seeder
 Useful for reviewing a template change, and what CI does:
 
 ```bash
-helm template bjj-eire bjj-eire/artifact \
-  -f bjj-eire/artifact/values.yaml \
+helm template bjj-platform bjj-platform/artifact \
+  -f bjj-platform/artifact/values.yaml \
   --set bjj-api.api.image.tag=ci \
   --set bjj-frontend.frontend.image.tag=ci \
   --set seeder.enabled=false \
-  --namespace bjjeire-app --debug
+  --namespace bjj-platform-app --debug
 ```
 
 Values are schema-validated
@@ -99,13 +99,13 @@ a top-level section fails here rather than rendering something partial.
 ## Teardown
 
 ```bash
-helm uninstall bjj-eire -n bjjeire-app
-kubectl delete namespace bjjeire-app
+helm uninstall bjj-platform -n bjj-platform-app
+kubectl delete namespace bjj-platform-app
 ```
 
 The MongoDB PVC is not removed by `helm uninstall`. Delete it explicitly if you
 want a clean database:
 
 ```bash
-kubectl -n bjjeire-app delete pvc -l app.kubernetes.io/name=bjj-mongodb
+kubectl -n bjj-platform-app delete pvc -l app.kubernetes.io/name=bjj-mongodb
 ```

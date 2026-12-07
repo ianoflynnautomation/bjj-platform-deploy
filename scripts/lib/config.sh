@@ -19,15 +19,15 @@ readonly SCRIPT_DIR CHARTS_ROOT_DIR
 
 # The umbrella chart is the only thing these scripts install. Subchart
 # directories are resolved by Helm through Chart.yaml's file:// dependencies.
-readonly UMBRELLA_CHART_DIR="${CHARTS_ROOT_DIR}/bjj-eire/artifact"
+readonly UMBRELLA_CHART_DIR="${CHARTS_ROOT_DIR}/bjj-platform/artifact"
 
 readonly INGRESS_NAMESPACE="ingress-nginx"
 readonly MONGODB_STS_NAME="bjj-mongodb"
 
 # Defaults. A deploy-<env>.sh wrapper presets ENVIRONMENT by prepending --env.
 ENVIRONMENT="${ENVIRONMENT:-local}"
-NAMESPACE="bjjeire-app"
-RELEASE_NAME="bjj-eire"
+NAMESPACE="bjj-platform-app"
+RELEASE_NAME="bjj-platform"
 SKIP_MONGODB=false
 SKIP_API=false
 SKIP_FRONTEND=false
@@ -56,12 +56,12 @@ show_usage() {
   cat << EOF
 Usage: $(basename "$0") [OPTIONS]
 
-Deploy the BJJ Éire umbrella Helm chart to a Kubernetes cluster.
+Deploy the BJJ Platform umbrella Helm chart to a Kubernetes cluster.
 
 Options:
   --env <local|dev|staging|prod>  Values overlay to apply (default: $ENVIRONMENT)
-  --namespace <name>              Kubernetes namespace (default: bjjeire-app)
-  --release <name>                Helm release name (default: bjj-eire)
+  --namespace <name>              Kubernetes namespace (default: bjj-platform-app)
+  --release <name>                Helm release name (default: bjj-platform)
   --skip-mongodb                  Disable the bjj-mongodb subchart
   --skip-api                      Disable the bjj-api subchart
   --skip-frontend                 Disable the bjj-frontend subchart
@@ -90,10 +90,10 @@ Examples:
 
 Deployment model:
   A single umbrella release ($RELEASE_NAME) is installed from
-  bjj-eire/artifact. The subcharts are NOT separate releases — use the
+  bjj-platform/artifact. The subcharts are NOT separate releases — use the
   --skip-* flags to toggle them through their subchart conditions.
 
-  dev / staging / prod are reconciled by Flux from the bjjeire-gitops repo.
+  dev / staging / prod are reconciled by Flux from the bjj-platform-gitops repo.
   These scripts are for local clusters. See scripts/README.md.
 EOF
 }
