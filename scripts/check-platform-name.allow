@@ -29,5 +29,8 @@ token @?MyBjjEire/
 
 # Paths inside the app repo, whose code names are a later record (spec 009, Out of scope).
 token src/bjjeire-(api|app)/?
+# Local clone folders, which keep their names (FR-006): the owner's checkouts
+# of the app and deploy repos in LOCAL_DEVELOPMENT.md.
+token \$HOME/Sources/bjjeire(-deploy)?"
 # The app's Stripe metadata key, which tags each Checkout session (app ADR-0016).
 token bjjeireKind
