@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# deploy.sh — deploy the BJJ Éire umbrella Helm chart to Kubernetes.
+# deploy.sh — deploy the BJJ Platform umbrella Helm chart to Kubernetes.
 #
 # This is the orchestrator: it wires together the modules in lib/ and runs the
 # deployment steps in order. The work itself lives in:
@@ -45,7 +45,7 @@ source "${_DEPLOY_DIR}/lib/release.sh"
 main() {
   parse_arguments "$@"
 
-  log_section "BJJ Éire - Kubernetes Deployment"
+  log_section "BJJ Platform - Kubernetes Deployment"
 
   echo "Environment:    $ENVIRONMENT"
   echo "Umbrella chart: $UMBRELLA_CHART_DIR"

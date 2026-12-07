@@ -1,20 +1,20 @@
 # Architecture
 
-Helm charts for the BjjEire platform. This repository produces **OCI chart
-artifacts**; it does not deploy them. Flux does, from `bjjeire-gitops`.
+Helm charts for BJJ Platform. This repository produces **OCI chart
+artifacts**; it does not deploy them. Flux does, from `bjj-platform-gitops`.
 
 ## Chart composition
 
 One umbrella chart composes three subcharts. Note that the **directory names
-and chart names differ** — the directory carries the `bjj-eire-` prefix, the
+and chart names differ** — the directory carries the `bjj-platform-` prefix, the
 chart does not:
 
 | Directory | Chart name | Version | Contents |
 |---|---|---|---|
-| `bjj-eire/artifact/` | `bjj-eire` | 0.2.3 | Umbrella + seeder Job |
-| `bjj-eire-api/artifact/` | `bjj-api` | 0.1.7 | Java 25 / Spring Boot API |
-| `bjj-eire-web/artifact/` | `bjj-frontend` | 0.1.6 | React SPA behind Caddy |
-| `bjj-eire-mongodb/artifact/` | `bjj-mongodb` | 0.1.5 | MongoDB 8.2 |
+| `bjj-platform/artifact/` | `bjj-platform` | 0.3.0, the first release under this name | Umbrella + seeder Job |
+| `bjj-platform-api/artifact/` | `bjj-api` | 0.1.8 | Java 25 / Spring Boot API |
+| `bjj-platform-web/artifact/` | `bjj-frontend` | 0.1.8 | React SPA behind Caddy |
+| `bjj-platform-mongodb/artifact/` | `bjj-mongodb` | 0.1.6 | MongoDB 8.2 |
 
 `helm` sees chart names; `release-please`, `renovate`, and the publish workflow
 see directories. Both appear throughout the tooling, and conflating them is the
@@ -23,14 +23,14 @@ most common source of confusion here.
 ### Dependencies are local paths
 
 ```yaml
-# bjj-eire/artifact/Chart.yaml
+# bjj-platform/artifact/Chart.yaml
 dependencies:
   - name: bjj-mongodb
-    version: "0.1.5"
-    repository: "file://../../bjj-eire-mongodb/artifact"
+    version: "0.1.6"
+    repository: "file://../../bjj-platform-mongodb/artifact"
     condition: bjj-mongodb.mongodb.enabled
-  - name: bjj-api        # file://../../bjj-eire-api/artifact
-  - name: bjj-frontend   # file://../../bjj-eire-web/artifact
+  - name: bjj-api        # file://../../bjj-platform-api/artifact
+  - name: bjj-frontend   # file://../../bjj-platform-web/artifact
 ```
 
 `charts/*.tgz` and `Chart.lock` are **gitignored**. They are build output —
@@ -46,17 +46,18 @@ flowchart LR
     SRC["Chart source<br>this repo, main"] --> RP["release-please<br>release.yml"]
     RP -->|"merge release PR<br>tags umbrella-v* api-v* …"| TAG["Git tag"]
     TAG -->|"auto-dispatch"| PUB["publish-chart.yml"]
-    PUB -->|"helm package + push<br>at the tag"| OCI[("oci://ghcr.io/…<br>bjj-eire · bjj-api<br>bjj-frontend · bjj-mongodb")]
-    OCI --> FLUX["Flux OCIRepository<br>bjjeire-gitops"]
-    FLUX --> HR["HelmRelease<br>ns bjjeire-app"]
+    PUB -->|"helm package + push<br>at the tag"| OCI[("oci://ghcr.io/…<br>bjj-platform · bjj-api<br>bjj-frontend · bjj-mongodb")]
+    OCI --> FLUX["Flux OCIRepository<br>bjj-platform-gitops"]
+    FLUX --> HR["HelmRelease<br>ns bjj-platform-app"]
     HR --> K8S["AKS"]
 ```
 
-The OCI tag is the **chart version without the `v`** — git tag `umbrella-v0.2.3`
-publishes `oci://ghcr.io/ianoflynnautomation/bjj-eire:0.2.3`.
+The OCI tag is the **chart version without the `v`** — git tag `umbrella-v0.3.0`
+publishes `oci://ghcr.io/ianoflynnautomation/bjj-platform:0.3.0`. Releases up to
+`umbrella-v0.2.6` were published as `bjj-eire` and stay in the registry under that name.
 
-`bjjeire-gitops` currently pins the umbrella at `0.2.3` in
-`kubernetes/apps/base/bjj-eire/app/ocirepository.yaml`, which matches
+`bjj-platform-gitops` pins the umbrella release in
+`kubernetes/apps/base/bjj-platform/app/ocirepository.yaml`, which matches
 `.release-please-manifest.json`. Those two numbers moving apart is the failure
 described in
 [ADR-0004](adr/0004-one-release-line-per-chart.md).
@@ -69,21 +70,21 @@ This is the part most likely to mislead. The repository ships six values files;
 | File | Consumed by | Status |
 |---|---|---|
 | `values.yaml` | Every render — chart defaults | **Live** |
-| `values-ephemeral.yaml` | Preview environments, via a copy in `bjjeire-gitops` | **Live** (see the drift warning below) |
+| `values-ephemeral.yaml` | Preview environments, via a copy in `bjj-platform-gitops` | **Live** (see the drift warning below) |
 | `values-local.yaml` | `helm install` on minikube / kind | Local only |
 | `values-dev.yaml` | — | **Legacy** |
 | `values-staging.yaml` | — | **Legacy** |
 | `values-prod.yaml` | — | **Legacy** |
 | `values-observability.yaml` | `observability/install.sh` | Standalone helper |
 
-Dev, staging, and prod values are **not read by any cluster.** `bjjeire-gitops`
+Dev, staging, and prod values are **not read by any cluster.** `bjj-platform-gitops`
 inlines its own `values:` block in the HelmRelease and never references these
 files. They survive from the pre-GitOps era, when this repository deployed with
 `helm upgrade` and a kubeconfig.
 
 The clearest evidence: they configure an **nginx Ingress** with
 `nginx.ingress.kubernetes.io/*` annotations on `api.dev.bjjeire.com` and
-friends. The cluster runs Istio ambient with Gateway API — `bjjeire-gitops`
+friends. The cluster runs Istio ambient with Gateway API — `bjj-platform-gitops`
 sets `ingress.enabled: false` for both api and frontend and supplies its own
 `httproute.yaml`. There is no `kind: Ingress` anywhere in the GitOps repo.
 
@@ -97,10 +98,10 @@ and tests copies must match it."* They do not match. The copy the cluster
 actually uses is:
 
 ```
-bjjeire-gitops/kubernetes/apps/base/bjj-eire-preview/controller/values-ephemeral.yaml
+bjj-platform-gitops/kubernetes/apps/base/bjj-platform-preview/controller/values-ephemeral.yaml
 ```
 
-loaded as the `bjj-eire-ephemeral-values` ConfigMap via `configMapGenerator`.
+loaded as the `bjj-platform-ephemeral-values` ConfigMap via `configMapGenerator`.
 
 Differences as of this writing — the GitOps copy is the one that runs:
 
@@ -145,14 +146,14 @@ partial release.
 
 | Repository | Owns |
 |---|---|
-| **bjjeire-deploy** (this repo) | Helm charts and their OCI artifacts |
-| [bjjeire](https://github.com/ianoflynnautomation/bjj-platform) | Application code and the container images these charts reference |
-| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Flux resources that consume the charts; owns the live values |
-| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Cluster, identities, Key Vault |
+| **bjj-platform-deploy** (this repo) | Helm charts and their OCI artifacts |
+| [bjj-platform](https://github.com/ianoflynnautomation/bjj-platform) | Application code and the container images these charts reference |
+| [bjj-platform-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Flux resources that consume the charts; owns the live values |
+| [bjj-platform-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Cluster, identities, Key Vault |
 | [bjj-platform-ci-templates](https://github.com/ianoflynnautomation/bjj-platform-ci-templates) | Reusable workflows this repo's CI calls |
 
 A template change reaching production takes three steps: release a chart here,
-bump the OCIRepository tag in `bjjeire-gitops`, let Flux reconcile.
+bump the OCIRepository tag in `bjj-platform-gitops`, let Flux reconcile.
 
 ## Dead weight
 

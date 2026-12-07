@@ -17,9 +17,9 @@ helm repo update >/dev/null 2>&1 || true
 
 # Build the umbrella chart's local subchart dependencies so `helm template`
 # and `helm lint` work immediately in a fresh clone.
-if [ -f "bjj-eire/artifact/Chart.yaml" ]; then
+if [ -f "bjj-platform/artifact/Chart.yaml" ]; then
   echo "==> Building umbrella chart dependencies"
-  helm dependency build bjj-eire/artifact >/dev/null 2>&1 \
+  helm dependency build bjj-platform/artifact >/dev/null 2>&1 \
     || echo "    (helm dependency build skipped — run it manually if needed)"
 fi
 
@@ -51,14 +51,14 @@ printf '  %-12s %s\n' "flux"        "$(flux version --client 2>/dev/null | awk '
 cat <<'EOF'
 
 ============================================================================
- BJJ Eire Helm dev container is ready.
+ BJJ Platform Helm dev container is ready.
 
  Local cluster (minikube):
    minikube start --driver=docker --cpus=4 --memory=8192
    ./scripts/deploy.sh --env local
 
  Local cluster (kind):
-   kind create cluster --name bjj-eire
+   kind create cluster --name bjj-platform
 
  Remote AKS:
    az login
@@ -67,11 +67,11 @@ cat <<'EOF'
    kubectl config use-context <aks-context>
 
  Chart workflow:
-   helm dependency build bjj-eire/artifact
-   helm lint bjj-eire/artifact
-   helm template bjj-eire bjj-eire/artifact -f bjj-eire/artifact/values-dev.yaml | kubeconform -strict -summary
-   ct lint --charts bjj-eire/artifact
-   helm unittest bjj-eire/artifact
+   helm dependency build bjj-platform/artifact
+   helm lint bjj-platform/artifact
+   helm template bjj-platform bjj-platform/artifact -f bjj-platform/artifact/values-dev.yaml | kubeconform -strict -summary
+   ct lint --charts bjj-platform/artifact
+   helm unittest bjj-platform/artifact
    helm-docs                     # regenerate chart README docs
 
  Switch contexts fast:  kubectl config get-contexts / use-context <name>

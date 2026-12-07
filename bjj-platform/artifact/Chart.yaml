@@ -1,0 +1,29 @@
+apiVersion: v2
+name: bjj-platform
+description: Umbrella Helm chart for BJJ Platform — React 19 frontend + Java 25 /
+  Spring Boot API + MongoDB
+type: application
+version: 0.2.6
+appVersion: "1.0.0"
+keywords:
+  - bjj
+  - java
+  - spring-boot
+  - react
+  - mongodb
+maintainers:
+  - name: DevOps Team
+    email: devops@example.com
+dependencies:
+  - name: bjj-mongodb
+    version: "0.1.6"
+    repository: "file://../../bjj-platform-mongodb/artifact"
+    condition: bjj-mongodb.mongodb.enabled
+  - name: bjj-api
+    version: "0.1.8"
+    repository: "file://../../bjj-platform-api/artifact"
+    condition: bjj-api.api.enabled
+  - name: bjj-frontend
+    version: "0.1.8"
+    repository: "file://../../bjj-platform-web/artifact"
+    condition: bjj-frontend.frontend.enabled

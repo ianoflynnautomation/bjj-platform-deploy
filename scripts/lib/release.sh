@@ -76,7 +76,7 @@ print_deployment_summary() {
   if [ "$DRY_RUN" = true ]; then
     log_warning "DRY RUN COMPLETED - No changes were made"
   else
-    log_success "BJJ Éire deployed successfully!"
+    log_success "BJJ Platform deployed successfully!"
   fi
   echo ""
 
@@ -121,6 +121,6 @@ print_deployment_summary() {
   echo "A rebuilt :local image does NOT redeploy on its own — restart it:"
   echo "  kubectl rollout restart deployment/bjj-frontend -n $NAMESPACE"
   echo ""
-  echo "See scripts/README.md and bjj-eire/artifact/LOCAL_DEVELOPMENT.md (§7)."
+  echo "See scripts/README.md and bjj-platform/artifact/LOCAL_DEVELOPMENT.md (§7)."
   echo ""
 }

@@ -13,7 +13,7 @@ sequentially, never renumbered.
 | [0002](0002-distribute-charts-as-oci-artifacts.md) | Charts are distributed as OCI artifacts on GHCR, not a chart repository | Accepted |
 | [0003](0003-seeder-runs-as-a-helm-hook.md) | The seeder runs as a Helm hook, and is off by default | Accepted |
 | [0004](0004-one-release-line-per-chart.md) | Each chart has one release-please line; versions are never tagged out of band | Accepted |
-| [0005](0005-environment-values-are-not-the-deployment-source.md) | Deployed values live in `bjjeire-gitops`, not in this repository | Accepted |
+| [0005](0005-environment-values-are-not-the-deployment-source.md) | Deployed values live in `bjj-platform-gitops`, not in this repository | Accepted |
 | [0006](0006-mongodb-volumeclaimtemplate-labels.md) | MongoDB's `volumeClaimTemplates` carry selector labels only, never chart-version labels | Accepted |
 | [0007](0007-values-schema-is-required.md) | `values.schema.json` requires every top-level section | Accepted |
 | [0008](0008-mongodb-single-node-replica-set.md) | MongoDB runs as a single-node replica set; clients connect directly | Accepted |

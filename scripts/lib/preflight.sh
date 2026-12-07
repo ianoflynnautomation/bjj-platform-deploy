@@ -66,7 +66,7 @@ check_prerequisites() {
   log_info "Current context: $current_context"
 
   if [ "$ENVIRONMENT" != "local" ]; then
-    log_warning "Environment '$ENVIRONMENT' is reconciled by Flux (bjjeire-gitops)."
+    log_warning "Environment '$ENVIRONMENT' is reconciled by Flux (bjj-platform-gitops)."
     log_warning "A manual release here will be reverted, or will fight the reconciler."
     if [ "$DRY_RUN" = false ]; then
       read -p "Continue anyway? (y/N) " -n 1 -r

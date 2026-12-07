@@ -1,7 +1,7 @@
-# Agent guide — bjjeire-deploy
+# Agent guide — bjj-platform-deploy
 
-Helm charts for the BjjEire platform. This repository **produces OCI chart
-artifacts; it does not deploy anything.** Flux does, from `bjjeire-gitops`.
+Helm charts for BJJ Platform. This repository **produces OCI chart
+artifacts; it does not deploy anything.** Flux does, from `bjj-platform-gitops`.
 
 ## Read this before you change anything
 
@@ -27,10 +27,10 @@ every change:
 
 | Directory | Chart name |
 |---|---|
-| `bjj-eire/artifact` | `bjj-eire` (umbrella) |
-| `bjj-eire-api/artifact` | `bjj-api` |
-| `bjj-eire-web/artifact` | `bjj-frontend` |
-| `bjj-eire-mongodb/artifact` | `bjj-mongodb` |
+| `bjj-platform/artifact` | `bjj-platform` (umbrella) |
+| `bjj-platform-api/artifact` | `bjj-api` |
+| `bjj-platform-web/artifact` | `bjj-frontend` |
+| `bjj-platform-mongodb/artifact` | `bjj-mongodb` |
 
 Helm and values keys use **chart** names. release-please, Renovate, and
 `publish-chart.yml` use **directories**.
@@ -52,7 +52,7 @@ Helm and values keys use **chart** names. release-please, Renovate, and
   External Secrets in the GitOps repo; charts reference names only.
 - **Do not assume editing `values-prod.yaml` changes production.** It does not.
 - **Do not edit only this repo's `values-ephemeral.yaml`** — the operative copy
-  is in `bjjeire-gitops` and the two have drifted. See
+  is in `bjj-platform-gitops` and the two have drifted. See
   [docs/runbooks/sync-ephemeral-values.md](docs/runbooks/sync-ephemeral-values.md).
 
 ## Conventions
@@ -71,18 +71,18 @@ Helm and values keys use **chart** names. release-please, Renovate, and
 
 ```bash
 # Vendor subcharts — there is no charts/ in a fresh checkout
-helm dependency build bjj-eire/artifact
+helm dependency build bjj-platform/artifact
 
 # Lint everything
-helm lint bjj-eire/artifact bjj-eire-api/artifact bjj-eire-web/artifact bjj-eire-mongodb/artifact
+helm lint bjj-platform/artifact bjj-platform-api/artifact bjj-platform-web/artifact bjj-platform-mongodb/artifact
 
 # Render the way CI does
-helm template bjj-eire bjj-eire/artifact \
-  -f bjj-eire/artifact/values.yaml \
+helm template bjj-platform bjj-platform/artifact \
+  -f bjj-platform/artifact/values.yaml \
   --set bjj-api.api.image.tag=ci \
   --set bjj-frontend.frontend.image.tag=ci \
   --set seeder.enabled=false \
-  --namespace bjjeire-app --debug
+  --namespace bjj-platform-app --debug
 
 # Local install: docs/runbooks/local-install.md
 ```
@@ -90,8 +90,8 @@ helm template bjj-eire bjj-eire/artifact \
 ## Where things live
 
 ```
-bjj-eire/artifact/            umbrella chart + seeder hook + values-*.yaml
-bjj-eire-{api,web,mongodb}/artifact/   subcharts
+bjj-platform/artifact/            umbrella chart + seeder hook + values-*.yaml
+bjj-platform-{api,web,mongodb}/artifact/   subcharts
 docs/adr/                     decisions and their rationale
 docs/architecture.md          chart composition and delivery
 docs/ci-cd.md                 workflows
@@ -106,11 +106,11 @@ Neither is used by anything.
 
 ## Related repositories
 
-`bjjeire` (application code and container images) · `bjjeire-gitops` (Flux;
+`bjj-platform` (application code and container images) · `bjj-platform-gitops` (Flux;
 owns the live values and the chart version pin) ·
-`bjjeire-terraform-azurerm-aks` (cluster, identities, Key Vault) ·
+`bjj-platform-terraform-azurerm-aks` (cluster, identities, Key Vault) ·
 `bjj-platform-ci-templates` (the reusable workflows this CI calls).
 
 A template change reaching production takes three steps: release the chart
-here, bump the `OCIRepository` tag in `bjjeire-gitops`, let Flux reconcile. See
+here, bump the `OCIRepository` tag in `bjj-platform-gitops`, let Flux reconcile. See
 [docs/runbooks/release-a-chart.md](docs/runbooks/release-a-chart.md).

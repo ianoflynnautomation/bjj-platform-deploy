@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to (re)publish — e.g. umbrella-v0.1.7, api-v0.1.4, web-v0.1.4, mongodb-v0.1.1'
+        description: 'Release tag to (re)publish — e.g. umbrella-v0.3.0. Only tags cut after the bjj-platform* folder rename (see docs/ci-cd.md)'
         required: true
         type: string
 
@@ -31,10 +31,10 @@ jobs:
         with:
           tag: ${{ inputs.tag }}
           mapping: |
-            api-v=bjj-eire-api/artifact
-            mongodb-v=bjj-eire-mongodb/artifact
-            web-v=bjj-eire-web/artifact
-            umbrella-v=bjj-eire/artifact
+            api-v=bjj-platform-api/artifact
+            mongodb-v=bjj-platform-mongodb/artifact
+            web-v=bjj-platform-web/artifact
+            umbrella-v=bjj-platform/artifact
 
   publish:
     name: Publish ${{ inputs.tag }}

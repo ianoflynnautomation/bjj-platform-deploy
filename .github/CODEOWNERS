@@ -2,12 +2,12 @@
 * @@MyBjjEire/infra-team 
 
 # Umbrella chart
-/bjj-eire/** @@MyBjjEire/infra-team 
+/bjj-platform/** @@MyBjjEire/infra-team 
 
 # Subcharts
-/bjj-eire-api/** @@MyBjjEire/infra-team 
-/bjj-eire-web/** @@MyBjjEire/infra-team 
-/bjj-eire-mongodb/** @@MyBjjEire/infra-team 
+/bjj-platform-api/** @@MyBjjEire/infra-team 
+/bjj-platform-web/** @@MyBjjEire/infra-team 
+/bjj-platform-mongodb/** @@MyBjjEire/infra-team 
 
 # GitOps manifests
 /manifests/** @@MyBjjEire/infra-team 
