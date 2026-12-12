@@ -21,6 +21,7 @@ token live names before the move: namespace `bjjeire-app`, release `bjj-eire`, g
 token bjjeire\.com
 token ORGANISATION_SLUG: "?bjjeire"?([^-_[:alnum:]]|$)
 token ORGANISATION_NAME: "BJJ Éire"
+token owner@bjjeire\.local
 token tenant: bjjeire([^-_[:alnum:]]|$)
 token "(text|value)": "bjjeire"
 
@@ -31,6 +32,6 @@ token @?MyBjjEire/
 token src/bjjeire-(api|app)/?
 # Local clone folders, which keep their names (FR-006): the owner's checkouts
 # of the app and deploy repos in LOCAL_DEVELOPMENT.md.
-token \$HOME/Sources/bjjeire(-deploy)?"
+token \$HOME/Sources/bjjeire(-deploy|-java)?"
 # The app's Stripe metadata key, which tags each Checkout session (app ADR-0016).
 token bjjeireKind

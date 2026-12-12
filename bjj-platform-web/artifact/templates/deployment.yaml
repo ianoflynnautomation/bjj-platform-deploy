@@ -73,6 +73,7 @@ spec:
           readOnlyRootFilesystem: true
           runAsNonRoot: true
           runAsUser: 65534
+          runAsGroup: 65534
           capabilities:
             drop:
             - ALL
@@ -82,9 +83,11 @@ spec:
           requests:
             cpu: 10m
             memory: 16Mi
+            ephemeral-storage: 32Mi
           limits:
             cpu: 100m
             memory: 64Mi
+            ephemeral-storage: 64Mi
       {{- end }}
       containers:
       - name: frontend

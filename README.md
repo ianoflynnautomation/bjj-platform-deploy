@@ -7,7 +7,7 @@
 [![CI](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/ci.yml)
 [![Release](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/release.yml/badge.svg)](https://github.com/ianoflynnautomation/bjj-platform-deploy/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Helm](https://img.shields.io/badge/Helm-v3.16.4-0f1689?logo=helm)](https://helm.sh)
+[![Helm](https://img.shields.io/badge/Helm-v3.22.2-0f1689?logo=helm)](https://helm.sh)
 [![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk)](https://openjdk.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
 [![MongoDB](https://img.shields.io/badge/MongoDB-8.2-47A248?logo=mongodb)](https://www.mongodb.com)
@@ -70,7 +70,7 @@ The OCI tag is the chart version **without the `v`** — git tag
 
 | File | Consumed by |
 |---|---|
-| `values.yaml` | Every render — chart defaults |
+| `values.yaml` | Every render — schema-required keys plus the seeder. Other defaults live in the subcharts |
 | `values-ephemeral.yaml` | Preview environments, via a copy in `bjj-platform-gitops` |
 | `values-local.yaml` | `helm install` on minikube / kind |
 | `values-dev.yaml`, `values-staging.yaml`, `values-prod.yaml` | **Nothing — legacy** |
@@ -81,6 +81,10 @@ and prod files are left over from the pre-GitOps era, when this repository
 deployed with a kubeconfig and nginx Ingress — the clusters now run Istio
 ambient with Gateway API. See
 [ADR-0005](docs/adr/0005-environment-values-are-not-the-deployment-source.md).
+
+Subchart defaults leave ingress off and leave the organisation's name, slug,
+public URL, and contact email empty. Each HelmRelease sets that identity. A
+bare install outside the `local` profile will not start until it does.
 
 ## Local development
 
@@ -105,7 +109,7 @@ including building the images: [docs/runbooks/local-install.md](docs/runbooks/lo
 
 Every pull request runs `helm lint` across all charts, renders the umbrella,
 validates with `kubeconform` (default schemas plus the datree CRDs catalog),
-and reviews the rendered workloads with `kube-score` (advisory).
+and fails the pull request when `kube-score` reports a critical finding.
 
 Details: [docs/ci-cd.md](docs/ci-cd.md).
 

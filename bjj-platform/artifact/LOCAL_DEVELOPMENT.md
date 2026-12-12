@@ -69,7 +69,7 @@ kubectl rollout status deployment/ingress-nginx-controller \
 Build each image from its application source repository:
 
 ```bash
-APP_REPO="$HOME/Sources/bjjeire"
+APP_REPO="$HOME/Sources/bjjeire-java"
 DEPLOY_REPO="$HOME/Sources/bjjeire-deploy"
 ```
 
@@ -77,8 +77,9 @@ DEPLOY_REPO="$HOME/Sources/bjjeire-deploy"
 > copies `pom.xml`, `config`, and `src` as bare paths, so its context is the
 > Maven module directory `src/bjjeire-api`. The frontend and seeder Dockerfiles
 > copy repo-root-relative paths (`src/bjjeire-app/`, `seeder/data`), so their
-> context is `$APP_REPO`. These match the contexts used by
-> `.github/workflows/build-push-ghcr.yml` and `release.yml`. Passing `$APP_REPO`
+> context is `$APP_REPO`. These match the contexts used by the application
+> repository's `.github/workflows/build-push-ghcr.yml` and `release.yml`.
+> This chart repository does not build images. Passing `$APP_REPO`
 > to the API build fails with
 > `failed to compute cache key: "/config": not found` — the root `pom.xml` is
 > only the aggregator and there is no `config/` beside it.

@@ -2,9 +2,12 @@
 # Official ephemeral overlay for the bjj-platform umbrella chart.
 # Use with: helm upgrade --install bjj-platform . -n <env> -f values-ephemeral.yaml
 #
-# Dynamic bits (image tags, CORS origin, Entra, waitForApi FQDN) stay on the
+# Dynamic bits (image tags, CORS origin, waitForApi FQDN) stay on the
 # caller (Flux HelmRelease spec.values / valuesFrom, or a generated -f overlay).
 # This file is the source of truth; gitops copies must match it.
+# Previews run the first organisation's test dataset, so the identity keys below
+# name that organisation. A new customer does not use this file; its HelmRelease
+# sets its own slug, name, public URL, and contact email.
 bjj-mongodb:
   mongodb:
     # bjj_platform_<env>: keep in step with bjj-api.mongodb.config.database and seeder.mongodb.database.
@@ -43,6 +46,10 @@ bjj-api:
       prometheus.io/path: "/metrics"
       prometheus.io/port: "8080"
     env:
+      BJJPLATFORM_ORGANISATION_SLUG: bjjeire
+      BJJPLATFORM_ORGANISATION_NAME: "BJJ Éire"
+      BJJPLATFORM_ORGANISATION_PUBLICURL: "https://bjjeire.com"
+      BJJPLATFORM_ORGANISATION_CONTACTEMAIL: info@bjjeire.com
       RATE_LIMIT_ENABLED: "true"
       RATE_LIMIT_PERMIT_LIMIT: "500"
       RATE_LIMIT_WINDOW_SECONDS: "10"
@@ -92,6 +99,9 @@ bjj-frontend:
     env:
       NODE_ENV: production
       PORT: "80"
+      APP_URL: "https://bjjeire.com"
+      APP_ORGANISATION_NAME: "BJJ Éire"
+      APP_CONTACT_EMAIL: info@bjjeire.com
     resources:
       limits:
         cpu: 300m

@@ -25,24 +25,16 @@ bjj-api:
       BJJPLATFORM_CORS_ALLOWEDORIGINS_1: "http://localhost:5173"
       BJJPLATFORM_CORS_ALLOWEDORIGINS_2: "https://app.bjj.local"
       BJJPLATFORM_CORS_ALLOWEDORIGINS_3: "http://app.bjj.local"
-      # The port-forwarded site (LOCAL_DEVELOPMENT.md §6). The browser sends this
-      # Origin on every write, and the API answers 403 "Invalid CORS request" without it.
       BJJPLATFORM_CORS_ALLOWEDORIGINS_4: "http://localhost:8080"
-      # Read by images built before the API takes the bjj-platform prefix (spec 009
-      # slice 4); after it, the indexed list above replaces the default this sets.
       CORS_ALLOWED_ORIGIN: "http://localhost:8080"
       RATE_LIMIT_ENABLED: "false"
       RATE_LIMIT_PERMIT_LIMIT: "5"
       RATE_LIMIT_WINDOW_SECONDS: "10"
       RATE_LIMIT_REJECTION_STATUS_CODE: "429"
-      # Off locally, as in docker-compose.override.java-local.yml. Read-only mode
-      # answers 405 to local sign-in (/api/v1/local-sign-in/*), which it does not
-      # exempt; production keeps it on and has no local sign-in (ADR-0013, ADR-0014).
       READ_ONLY_MODE_ENABLED: "false"
       FEATURE_COMPETITIONS: "true"
       FEATURE_MERCH: "true"
-      # Stripe test placeholders from application.yml. Checkout returns to the
-      # port-forwarded site, not the Compose port 3000.
+      ACCOUNT_EXPORTS_PER_HOUR: "1000"
       STRIPE_SECRET_KEY: "sk_test_REPLACE_ME"
       STRIPE_WEBHOOK_SECRET: "whsec_REPLACE_ME"
       STRIPE_SHOP_WEBHOOK_SECRET: "whsec_REPLACE_ME"
@@ -54,16 +46,14 @@ bjj-api:
       BJJPLATFORM_ORGANISATION_NAME: "BJJ Éire"
       BJJPLATFORM_ORGANISATION_PUBLICURL: "http://localhost:8080"
       BJJPLATFORM_ORGANISATION_CONTACTEMAIL: info@bjjeire.com
+      BJJPLATFORM_BOOTSTRAP_OWNEREMAIL: owner@bjjeire.local
       DONATION_BITCOIN_ADDRESS: ""
 
-    # Stripe test mode (LOCAL_DEVELOPMENT.md §12). The keys come from the Secret
-    # bjj-api-stripe, never from this file. optional: without the Secret the API
-    # starts on the placeholders above and payments are off. Both webhooks use the
-    # one secret `stripe listen --print-secret` gives for this key.
     secretEnv:
       - { name: STRIPE_SECRET_KEY, secretName: bjj-api-stripe, key: secret-key, optional: true }
       - { name: STRIPE_WEBHOOK_SECRET, secretName: bjj-api-stripe, key: webhook-secret, optional: true }
       - { name: STRIPE_SHOP_WEBHOOK_SECRET, secretName: bjj-api-stripe, key: webhook-secret, optional: true }
+      - { name: BJJPLATFORM_STAFF_SIGNINGKEY, secretName: bjj-api-staff, key: signing-key, optional: true }
 
     resources:
       limits:
@@ -74,6 +64,7 @@ bjj-api:
         memory: 128Mi
 
   ingress:
+    enabled: true
     hosts:
       - host: api.bjj.local
         paths:
@@ -117,9 +108,6 @@ bjj-frontend:
       APP_API_URL: ""
       APP_LOGO_URL: ""
       APP_FAVICON_URL: ""
-      APP_MSAL_CLIENT_ID: ""
-      APP_MSAL_AUTHORITY: ""
-      APP_MSAL_API_SCOPE: ""
       APP_ATHLETE_CLIENT_ID: ""
       APP_ATHLETE_AUTHORITY: ""
       APP_ATHLETE_SCOPE: ""
@@ -142,6 +130,7 @@ bjj-frontend:
       enabled: false
 
   ingress:
+    enabled: true
     hosts:
       - host: app.bjj.local
         paths:

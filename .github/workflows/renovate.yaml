@@ -3,7 +3,9 @@ name: Renovate
 
 on:
   schedule:
-    - cron: "15 */2 * * *"
+    # Actions cron is UTC. Weekday daytime only. renovate.json still refuses
+    # pull requests outside 06:00–22:00 Europe/Dublin on weekdays.
+    - cron: "15 6-20/2 * * 1-5"
   workflow_dispatch:
     inputs:
       log_level:
@@ -33,7 +35,7 @@ jobs:
     name: Run Renovate
     permissions:
       contents: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/renovate.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/renovate.yml@c6b3e1c261b62f0eb11868f8df2830002020380b # v1.9.0
     with:
       config-file: renovate.json
       runs-on: ubuntu-24.04

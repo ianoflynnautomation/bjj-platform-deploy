@@ -15,6 +15,7 @@ artifacts; it does not deploy anything.** Flux does, from `bjj-platform-gitops`.
 | Anything in the MongoDB StatefulSet | [ADR-0006](docs/adr/0006-mongodb-volumeclaimtemplate-labels.md) — VCTs are immutable |
 | MongoDB replica set, keyfile, probes, or any MongoDB URI | [ADR-0008](docs/adr/0008-mongodb-single-node-replica-set.md) — every client needs `directConnection=true` |
 | `values.schema.json` | [ADR-0007](docs/adr/0007-values-schema-is-required.md) |
+| A workflow, Dependabot, or an agent reviewer | [ADR-0009](docs/adr/0009-chart-ci-is-the-agent-gate.md) — four workflows, no spec reviewer |
 
 Architecture: [docs/architecture.md](docs/architecture.md).
 Pipelines: [docs/ci-cd.md](docs/ci-cd.md).
@@ -54,6 +55,15 @@ Helm and values keys use **chart** names. release-please, Renovate, and
 - **Do not edit only this repo's `values-ephemeral.yaml`** — the operative copy
   is in `bjj-platform-gitops` and the two have drifted. See
   [docs/runbooks/sync-ephemeral-values.md](docs/runbooks/sync-ephemeral-values.md).
+- **Do not put an organisation's name, slug, public URL, or contact email in
+  chart defaults.** Those fields are empty. Ingress is off. A HelmRelease or
+  `values-local.yaml` / `values-ephemeral.yaml` sets them. The API refuses to
+  start outside the `local` profile while they are blank.
+- **Do not add a workflow** that deploys, publishes `latest`, or reviews a pull
+  request with a model. The four workflows in `.github/workflows/` are the
+  whole set ([ADR-0009](docs/adr/0009-chart-ci-is-the-agent-gate.md)).
+- **Do not add `specs/` or Spec Kit here.** Product behaviour lives in the
+  application repository. A decision about these charts is an ADR.
 
 ## Conventions
 
@@ -66,6 +76,20 @@ Helm and values keys use **chart** names. release-please, Renovate, and
   every consumer.
 - Subchart dependencies carry a `condition`, so components can be switched off
   from values. Keep that property when adding one.
+- The umbrella `values.yaml` repeats only the keys `values.schema.json`
+  requires, plus the seeder. `helm lint` validates that file before subchart
+  values merge. Env, probes, ingress, and the replica set stay in the subcharts.
+
+## How an agent changes a chart
+
+1. Read the ADR in the table above for the files you will touch.
+2. Edit the chart. A behaviour change that is a new decision gets the next ADR
+   from [docs/adr/0000-template.md](docs/adr/0000-template.md), linked from
+   [docs/adr/README.md](docs/adr/README.md) and from the table above.
+3. Run the lint and template commands below. Fix what they report.
+4. Stop. Do not commit, push, tag, or edit `version:` in `Chart.yaml`.
+   The maintainer's commit must be conventional and must touch that chart's
+   directory, or release-please will not cut a release.
 
 ## Commands
 
@@ -97,7 +121,7 @@ docs/architecture.md          chart composition and delivery
 docs/ci-cd.md                 workflows
 docs/runbooks/                release, recovery, local install
 docs/diagrams/                architecture.drawio.svg
-.github/workflows/            ci, release, publish-chart, renovate
+.github/workflows/            ci, release, publish-chart, renovate — no others
 ```
 
 Two things in the tree are dead: `manifests/` is nine **empty** files from the

@@ -69,7 +69,7 @@ This is the part most likely to mislead. The repository ships six values files;
 
 | File | Consumed by | Status |
 |---|---|---|
-| `values.yaml` | Every render — chart defaults | **Live** |
+| `values.yaml` | Every render — seeder only; component defaults come from the subcharts | **Live** |
 | `values-ephemeral.yaml` | Preview environments, via a copy in `bjj-platform-gitops` | **Live** (see the drift warning below) |
 | `values-local.yaml` | `helm install` on minikube / kind | Local only |
 | `values-dev.yaml` | — | **Legacy** |
@@ -88,8 +88,19 @@ friends. The cluster runs Istio ambient with Gateway API — `bjj-platform-gitop
 sets `ingress.enabled: false` for both api and frontend and supplies its own
 `httproute.yaml`. There is no `kind: Ingress` anywhere in the GitOps repo.
 
-The subcharts' `templates/ingress.yaml` are therefore dead in every deployed
-environment. See [ADR-0005](adr/0005-environment-values-are-not-the-deployment-source.md).
+The chart default is the same: `ingress.enabled` is false on the API and
+frontend subcharts. `values-local.yaml` is what turns the nginx Ingress on.
+See [ADR-0005](adr/0005-environment-values-are-not-the-deployment-source.md).
+
+Organisation identity is empty in the subchart defaults (slug, name, public
+URL, contact email, and the frontend's `APP_URL` / `APP_ORGANISATION_NAME` /
+`APP_CONTACT_EMAIL`). A HelmRelease sets them per organisation. Outside the
+`local` profile the API refuses to start while they are blank. `values-local.yaml`
+and `values-ephemeral.yaml` set the first organisation's placeholder, because
+those installs run that organisation's data. The umbrella `values.yaml` repeats
+only the keys `values.schema.json` requires (`helm lint` validates that file
+on its own) plus the seeder. Env, ingress, probes, and the replica set stay
+in the subcharts.
 
 ### `values-ephemeral.yaml` exists twice and has drifted
 
@@ -116,6 +127,11 @@ The two functional ones matter: without the sysctl the Caddy frontend cannot
 bind port 80 as a non-root user, and without the pull secret the private GHCR
 images cannot be pulled. **Editing only this copy changes nothing.** See
 [runbooks/sync-ephemeral-values.md](runbooks/sync-ephemeral-values.md).
+
+`values-ephemeral.yaml` also sets the preview organisation's slug, name, public
+URL, and contact email. The GitOps copy must gain those keys before the next
+umbrella release, or a preview API will refuse to start on the empty chart
+default.
 
 ## The seeder
 

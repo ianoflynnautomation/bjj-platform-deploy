@@ -1,6 +1,8 @@
 version: 2
 updates:
-
+  # GitHub Actions only. Renovate's enabledManagers is helmv3, so it does not
+  # bump these SHA pins. The chart directories have no Dockerfiles; a docker
+  # ecosystem there opens nothing.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -11,36 +13,3 @@ updates:
       - ci
     commit-message:
       prefix: ci
-
-  - package-ecosystem: docker
-    directory: /bjj-platform-api/artifact
-    schedule:
-      interval: weekly
-      day: thursday
-    labels:
-      - dependencies
-      - docker
-    commit-message:
-      prefix: chore
-
-  - package-ecosystem: docker
-    directory: /bjj-platform-web/artifact
-    schedule:
-      interval: weekly
-      day: thursday
-    labels:
-      - dependencies
-      - docker
-    commit-message:
-      prefix: chore
-
-  - package-ecosystem: docker
-    directory: /bjj-platform-mongodb/artifact
-    schedule:
-      interval: weekly
-      day: thursday
-    labels:
-      - dependencies
-      - docker
-    commit-message:
-      prefix: chore

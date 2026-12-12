@@ -44,10 +44,11 @@ frontend:
     NODE_ENV: production
     PORT: "80"
     SERVICES_API_HTTP_0: "http://bjj-api:8080"
+    # Branding is per tenant. Empty until the HelmRelease or an overlay sets it.
     APP_API_URL: ""
-    APP_URL: https://bjjeire.com
-    APP_ORGANISATION_NAME: "BJJ Éire"
-    APP_CONTACT_EMAIL: info@bjjeire.com
+    APP_URL: ""
+    APP_ORGANISATION_NAME: ""
+    APP_CONTACT_EMAIL: ""
     APP_LOGO_URL: ""
     APP_FAVICON_URL: ""
     XDG_DATA_HOME: /tmp
@@ -57,15 +58,16 @@ frontend:
     limits:
       cpu: 500m
       memory: 512Mi
+      ephemeral-storage: 1Gi
     requests:
       cpu: 250m
       memory: 256Mi
+      ephemeral-storage: 128Mi
 
+  # TCP, so a hung HTTP handler fails readiness without kubelet restarting the pod.
   livenessProbe:
-    httpGet:
-      path: /health
+    tcpSocket:
       port: http
-      scheme: HTTP
     initialDelaySeconds: 30
     periodSeconds: 30
     timeoutSeconds: 10
@@ -117,7 +119,8 @@ frontend:
     image: curlimages/curl:8.23.0
 
 ingress:
-  enabled: true
+  # Off by default. Deployed clusters use an HTTPRoute. values-local.yaml enables this.
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
