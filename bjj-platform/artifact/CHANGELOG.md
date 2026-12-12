@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/ianoflynnautomation/bjj-platform-deploy/compare/umbrella-v0.2.6...umbrella-v0.3.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* add chart and tenant defaults ([#63](https://github.com/ianoflynnautomation/bjj-platform-deploy/issues/63))
+
+### ### Features
+
+* add chart and tenant defaults ([#63](https://github.com/ianoflynnautomation/bjj-platform-deploy/issues/63)) ([814830b](https://github.com/ianoflynnautomation/bjj-platform-deploy/commit/814830b99fccd280d7c0700f0444b42d4aea9b11))
+
 ## [0.2.6](https://github.com/ianoflynnautomation/bjj-platform-deploy/compare/umbrella-v0.2.5...umbrella-v0.2.6) (2026-12-06)
 
 
