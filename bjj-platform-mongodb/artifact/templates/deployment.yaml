@@ -17,6 +17,9 @@ spec:
   template:
     metadata:
       annotations:
+        # MongoDB's data directory and keyfile need a writable root. The API and
+        # frontend stay read-only; this skip is only on this pod.
+        kube-score/ignore: container-security-context-readonlyrootfilesystem
         {{- if .Values.mongodb.replicaSet.enabled }}
         checksum/scripts: {{ include (print $.Template.BasePath "/configmap-scripts.yaml") . | sha256sum }}
         {{- end }}

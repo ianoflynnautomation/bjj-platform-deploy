@@ -10,6 +10,10 @@ bjj-api:
       pullPolicy: IfNotPresent
       tag: ""
     env:
+      BJJPLATFORM_ORGANISATION_SLUG: bjjeire
+      BJJPLATFORM_ORGANISATION_NAME: "BJJ Éire"
+      BJJPLATFORM_ORGANISATION_PUBLICURL: "https://dev.bjjeire.com"
+      BJJPLATFORM_ORGANISATION_CONTACTEMAIL: info@bjjeire.com
       BJJPLATFORM_CORS_ALLOWEDORIGINS_0: "https://dev.bjjeire.com"
       BJJPLATFORM_CORS_ALLOWEDORIGINS_1: "http://dev.bjjeire.com"
       RATE_LIMIT_ENABLED: "false"
@@ -19,6 +23,7 @@ bjj-api:
       READ_ONLY_MODE_ENABLED: "true"
       DONATION_BITCOIN_ADDRESS: ""
   ingress:
+    enabled: true
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
@@ -42,9 +47,13 @@ bjj-frontend:
       NODE_ENV: production
       PORT: "80"
       SERVICES_API_HTTP_0: "http://bjj-api:8080"
+      APP_URL: "https://dev.bjjeire.com"
+      APP_ORGANISATION_NAME: "BJJ Éire"
+      APP_CONTACT_EMAIL: info@bjjeire.com
     autoscaling:
       enabled: false
   ingress:
+    enabled: true
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"

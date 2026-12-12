@@ -8,6 +8,10 @@ metadata:
     {{- include "bjj-mongodb.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.mongodb.service.type }}
+  {{- if eq .Values.mongodb.service.type "ClusterIP" }}
+  # Headless: the StatefulSet serviceName must resolve to pod DNS, not a virtual IP.
+  clusterIP: None
+  {{- end }}
   ports:
     - port: {{ .Values.mongodb.service.port }}
       targetPort: mongo

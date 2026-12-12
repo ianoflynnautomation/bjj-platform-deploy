@@ -2,7 +2,8 @@
 
 Four workflows. All of the heavy lifting lives in reusable workflows from
 [`bjj-platform-ci-templates`](https://github.com/ianoflynnautomation/bjj-platform-ci-templates),
-referenced at `@v1`.
+pinned to a commit SHA (today `c6b3e1c`, tag `v1.9.0`). Dependabot bumps those
+pins weekly. Do not add a fifth workflow: [ADR-0009](adr/0009-chart-ci-is-the-agent-gate.md).
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
@@ -18,11 +19,12 @@ flowchart LR
     PR["PR or push to main"] --> CHARTS["charts<br>helm-chart-quality.yml"]
     CHARTS -->|"lint all · render umbrella<br>kubeconform"| ART["rendered manifests<br>artifact"]
     ART --> SCORE["score<br>kubernetes-policy-scan.yml"]
-    SCORE -->|"kube-score, advisory"| SARIF["security-events"]
+    SCORE -->|"kube-score, enforced"| SARIF["security-events"]
 ```
 
-`charts` runs `helm lint` across `chart-paths: "."`, then renders
-`bjj-platform/artifact` into namespace `bjj-platform-app` with:
+`charts` and `publish-chart.yml` pin Helm **3.22.2**. The charts are API v2,
+so CI stays on Helm 3. `charts` runs `helm lint` across `chart-paths: "."`,
+then renders `bjj-platform/artifact` into namespace `bjj-platform-app` with:
 
 ```yaml
 set-values: |
@@ -38,9 +40,21 @@ Manifests are validated with `kubeconform` against the default schemas plus the
 [datree CRDs catalog](https://github.com/datreeio/CRDs-catalog), which is what
 lets CRD-typed resources validate without a live cluster.
 
-`score` runs `kube-score` over the rendered output with
-**`kube-score-enforce: false`** — advisory. Trivy, Polaris, and hadolint are
-explicitly off in this repo.
+`score` runs `kube-score` over the rendered output and **fails the job**
+(`kube-score-enforce: true`). Critical findings fail the pull request.
+Warnings stay in the log. Three checks are ignored:
+
+| Check | Why |
+|---|---|
+| `container-security-context-user-group-id` | The images run as UID/GID 1000 (API), 101 (frontend), and 999 (MongoDB). kube-score wants both at 10000 or above. Raising them breaks the images. |
+| `container-image-pull-policy` | Charts pin image tags and use `IfNotPresent`. |
+| `pod-networkpolicy` | NetworkPolicy lives in `bjj-platform-gitops`. CI scores the chart render only. |
+
+The MongoDB pod sets
+`kube-score/ignore: container-security-context-readonlyrootfilesystem` because
+the data directory and keyfile need a writable root. That annotation is on the
+MongoDB pod only, so the API and frontend stay gated on a read-only root.
+Trivy, Polaris, and hadolint are off.
 
 Because CI renders the umbrella with `helm dependency build`, a subchart change
 is exercised through the umbrella on every PR without needing a release.
@@ -109,7 +123,18 @@ cut a new *umbrella* release, which republishes the umbrella chart Flux
 consumes. Without that step a subchart release would never reach a cluster —
 the umbrella still points at the old version.
 
+The workflow cron is `15 6-20/2 * * 1-5`: every two hours from 06:15 through
+20:15 UTC, Monday to Friday. GitHub Actions cron is UTC, so that is 06:15–20:15
+Dublin in winter and 07:15–21:15 in summer. `renovate.json` is the second gate
+(`after 6am and before 10pm every weekday`, `Europe/Dublin`) and still refuses
+a pull request outside that window.
+
 Renovate needs `read:packages` on ghcr.io; the charts are private.
+
+Dependabot is limited to `package-ecosystem: github-actions`. The chart
+directories contain no Dockerfiles, so a `docker` ecosystem there has nothing
+to update. Renovate does not manage Actions, because `enabledManagers` is
+`helmv3` only.
 
 ## After a release
 

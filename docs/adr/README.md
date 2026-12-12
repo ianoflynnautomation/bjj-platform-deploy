@@ -17,6 +17,7 @@ sequentially, never renumbered.
 | [0006](0006-mongodb-volumeclaimtemplate-labels.md) | MongoDB's `volumeClaimTemplates` carry selector labels only, never chart-version labels | Accepted |
 | [0007](0007-values-schema-is-required.md) | `values.schema.json` requires every top-level section | Accepted |
 | [0008](0008-mongodb-single-node-replica-set.md) | MongoDB runs as a single-node replica set; clients connect directly | Accepted |
+| [0009](0009-chart-ci-is-the-agent-gate.md) | Chart CI is the agent gate; this repo does not run a spec reviewer | Accepted |
 
 ## Adding one
 
