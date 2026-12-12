@@ -35,9 +35,11 @@ bjj-api:
       limits:
         cpu: 1000m
         memory: 1Gi
+        ephemeral-storage: 1Gi
       requests:
         cpu: 500m
         memory: 512Mi
+        ephemeral-storage: 256Mi
 
 bjj-frontend:
   frontend:
